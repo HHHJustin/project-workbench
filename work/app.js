@@ -12,11 +12,14 @@ const today = () => localISO(new Date());
 const weekEnd = () => { const d = new Date(); d.setDate(d.getDate() + (6 - (d.getDay() + 6) % 7)); return localISO(d); };
 // 燈號：紅＝今天到期或已過期、黃＝本週內、綠＝還有時間、空＝沒設期限；完成的不亮
 const lightOf = (due, done) => done ? 'off' : !due ? 'none' : due <= today() ? 'red' : due <= weekEnd() ? 'amber' : 'green';
+// 暫停與取消的任務不亮燈、不算未完成
+const settled = t => ['done', 'hold', 'cancel'].includes(t.status);
+const isOpen = t => t.status === 'todo' || t.status === 'doing';
 const LIGHT_LABEL = { red: '今天到期或已過期', amber: '本週內到期', green: '還有時間', none: '沒設期限', off: '' };
 const light = (due, done) => { const l = lightOf(due, done); return l === 'off' ? '' : `<span class="light ${l}" title="${LIGHT_LABEL[l]}${due ? ' · ' + due : ''}"></span>`; };
 // 一個專案裡紅燈與黃燈各幾個：任務（你看得到的）＋要做的事（內部才算）＋里程碑
 function lightCounts(p) {
-  const items = [...visibleTasks(p).map(t => lightOf(t.due, t.status === 'done')), ...(can('checklist') ? p.stages.flatMap(s => s.checklist).map(c => lightOf(c.due, c.done)) : []), ...p.milestones.map(m => lightOf(m.date, m.done))];
+  const items = [...visibleTasks(p).map(t => lightOf(t.due, settled(t))), ...(can('checklist') ? p.stages.filter(s => s.status !== 'hold').flatMap(s => s.checklist).map(c => lightOf(c.due, c.done)) : []), ...p.milestones.map(m => lightOf(m.date, m.done || m.hold))];
   return { red: items.filter(l => l === 'red').length, amber: items.filter(l => l === 'amber').length };
 }
 const lightsBadge = ({ red, amber }) => (red || amber) ? `<span class="lights" title="紅：今天到期或已過期 ${red}；黃：本週內到期 ${amber}">${red ? `<span class="light red"></span>${red}` : ''}${amber ? `<span class="light amber"></span>${amber}` : ''}</span>` : '';
@@ -75,7 +78,7 @@ const ROLE = {
   vendor: { label: '供應商',     edit: false, scope: false, people: false, tasks: 'vendor', confirms: false, changes: false, decisions: false, risks: false, checklist: false },
 };
 const DOC_STATUS = { na: '尚未開始', draft: '草稿', review: '送審', confirmed: '已確認' };
-const TASK_STATUS = { todo: '待辦', doing: '進行中', done: '完成' };
+const TASK_STATUS = { todo: '待辦', doing: '進行中', done: '完成', hold: '暫停', cancel: '已取消' };
 const FEATURE_STATUS = { todo: '待做', doing: '進行中', done: '完成' };
 const QUOTE = { pending: '待報價', quoted: '已報價', agreed: '已同意', declined: '不做' };
 const LEVEL = { low: '低', mid: '中', high: '高' };
@@ -178,20 +181,42 @@ function initial() {
 
 // 階段狀態：每個階段各自是 todo／doing／done，可以同時好幾個「進行中」（例如上線送審與弱掃並行）。
 // p.stageIndex 只是「主要階段」，由狀態推算，留著給同步腳本與舊程式用。
-const STAGE_STATUS = { todo: '尚未開始', doing: '進行中', done: '已完成' };
+const STAGE_STATUS = { todo: '尚未開始', doing: '進行中', done: '已完成', hold: '暫停' };
 // 迭代：Sprint 掛在階段底下（不另開階段），只有開啟過的階段才顯示。任務用 task.sprint 指向 Sprint id。
 const allSprints = p => p.stages.flatMap(s => (s.sprints || []).map(sp => ({ ...sp, stageId: s.id, stageName: s.name })));
 const findSprint = (p, id) => { for (const s of p.stages) { const sp = (s.sprints || []).find(x => x.id === id); if (sp) return { s, sp }; } };
 const addDays = (iso, n) => { const d = new Date(iso + 'T00:00:00'); d.setDate(d.getDate() + n); return localISO(d); };
 const sprintRange = sp => sp.start || sp.end ? `${fmtDate(sp.start)}–${fmtDate(sp.end)}` : '未排日期';
 const activeStages = p => p.stages.filter(s => s.status === 'doing');
-const primaryIndex = p => { const i = p.stages.findIndex(s => s.status === 'doing'); if (i > -1) return i; const j = p.stages.findIndex(s => s.status !== 'done'); return j > -1 ? j : p.stages.length - 1; };
-const activeNames = p => { const a = activeStages(p); return a.length ? a.map(s => s.name).join('、') : (p.stages.every(s => s.status === 'done') ? '全部完成' : '尚未開始'); };
+const primaryIndex = p => { const i = p.stages.findIndex(s => s.status === 'doing'); if (i > -1) return i; const j = p.stages.findIndex(s => s.status === 'todo'); return j > -1 ? j : p.stages.length - 1; };
+const activeNames = p => { const a = activeStages(p); return a.length ? a.map(s => s.name).join('、') : (p.stages.every(s => s.status === 'done') ? '全部完成' : p.stages.some(s => s.status === 'hold') ? '暫停中' : '尚未開始'); };
 const doneCount = p => p.stages.filter(s => s.status === 'done').length;
 const syncPrimary = p => { p.stageIndex = primaryIndex(p); };
+// Validate before normalization; preserve unknown fields for existing integrations.
+function validateWorkData(data) {
+  const obj = (x, label) => { if (!x || typeof x !== 'object' || Array.isArray(x)) throw Error(label + '格式不正確'); };
+  const list = (x, label) => { if (!Array.isArray(x)) throw Error(label + '必須是清單'); };
+  const ids = (xs, label) => { const seen = new Set(); for (const x of xs) { obj(x, label); if (typeof x.id !== 'string' || !x.id || seen.has(x.id)) throw Error(label + '缺少識別碼或識別碼重複'); seen.add(x.id); } };
+  obj(data, '專案資料'); list(data.projects, 'projects'); ids(data.projects, '專案');
+  for (const p of data.projects) {
+    for (const k of ['stages', 'people', 'tasks', 'milestones']) { list(p[k], k); ids(p[k], k); }
+    for (const k of ['confirms', 'changes', 'decisions', 'risks', 'contacts', 'specPlans']) if (p[k] != null) { list(p[k], k); ids(p[k], k); }
+    for (const k of ['scopeIn', 'scopeOut', 'links']) if (p[k] != null) list(p[k], k);
+    for (const t of p.tasks) { for (const k of ['links', 'evidence']) if (t[k] != null) list(t[k], k); list(t.vis, '任務可見對象'); if (!['todo', 'doing', 'done', 'hold', 'cancel'].includes(t.status)) throw Error('未知任務狀態'); }
+    for (const st of p.stages) {
+      if (st.status != null && !['todo', 'doing', 'done', 'hold'].includes(st.status)) throw Error('未知階段狀態');
+      if (!st.seed) { list(st.docs, '階段文件'); ids(st.docs, '文件'); for (const d of st.docs) { list(d.vis, '文件可見對象'); if (!['na', 'draft', 'review', 'confirmed'].includes(d.status)) throw Error('未知文件狀態'); } }
+      for (const k of ['checklist', 'features', 'sprints']) if (st[k] != null) { list(st[k], k); ids(st[k], k); }
+    }
+  }
+  if (data.inboxDone != null) obj(data.inboxDone, '更新處理歷程');
+  return data;
+}
+
 // 舊資料補欄位：11-09 以前存的專案沒有 checklist／features／日期／推進條件／階段狀態
 function normalize(data) {
-  if (!data || !Array.isArray(data.projects)) return initial();
+  validateWorkData(data);
+  data = JSON.parse(JSON.stringify(data));
   for (const p of data.projects) { p.stages.forEach(s => { s.sprints ??= []; }); p.stages.forEach((s, i) => { s.status ??= i < (p.stageIndex ?? 0) ? 'done' : i === (p.stageIndex ?? 0) ? 'doing' : 'todo'; }); syncPrimary(p); }
   for (const p of data.projects) for (const s of p.stages) if (s.seed) {
     const t = TEMPLATES[s.seed.template]?.stages[s.seed.index];
@@ -200,20 +225,20 @@ function normalize(data) {
   }
   for (const p of data.projects) for (const s of p.stages) { s.checklist ??= []; s.features ??= []; s.enteredOn ??= ''; s.doneOn ??= ''; s.gate ??= { docs: true, checklist: false, features: false }; s.docs.forEach(d => d.confirmedOn ??= ''); s.checklist.forEach(c => c.due ??= ''); }
   data.inboxDone ??= {};
-  for (const p of data.projects) { p.contacts ??= []; p.specPlans ??= []; }
+  for (const p of data.projects) { p.contacts ??= []; p.specPlans ??= []; p.risks ??= []; p.scopeIn ??= []; p.scopeOut ??= []; }
   for (const p of data.projects) for (const k of ['confirms', 'decisions', 'changes']) (p[k] ??= []).forEach(x => { x.evidence ??= []; });
   return data;
 }
-let state;
-try { state = normalize(JSON.parse(localStorage.getItem(KEY))); } catch { state = initial(); }
+let state, cacheLoadError = false, unreadableCache = null, browserSaveFailed = false;
+try { const cached = localStorage.getItem(KEY); state = cached ? normalize(JSON.parse(cached)) : initial(); } catch { state = initial(); cacheLoadError = true; try { unreadableCache = localStorage.getItem(KEY); } catch {} }
 let inbox = [];
 let calPid = null, calMonth = today().slice(0, 7), calSide = '', calHideDone = false;
-let role = 'owner', currentId = null, currentTab = 'summary', selectedStage = null, editing = null, meeting = false, showDone = false, sprintFilter = '';
+let role = 'owner', currentId = null, currentTab = 'summary', selectedStage = null, editing = null, meeting = false, showDone = false, showCancel = false, sprintFilter = '';
 
 const stamp = () => new Date().toISOString();
 // 時間顯示：今天只顯示時分，其他日子加月日
 const fmtTime = iso => { if (!iso) return '—'; const d = new Date(iso); const hm = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; return localISO(d) === today() ? `今天 ${hm}` : `${d.getMonth() + 1}/${d.getDate()} ${hm}`; };
-function save() { const p = project(); if (p) { p.updatedAt = stamp(); syncPrimary(p); } try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { alert('瀏覽器無法保存資料。'); } VaultStore.save(); }
+function save() { if (cacheLoadError) { alert('原瀏覽器資料無法讀取，已保留原值。請先連結有效資料夾或匯入有效備份，再編輯。'); return; } const p = project(); if (p) { p.updatedAt = stamp(); syncPrimary(p); } try { localStorage.setItem(KEY, JSON.stringify(state)); browserSaveFailed = false; } catch { browserSaveFailed = true; alert('瀏覽器無法保存資料，請先匯出備份。'); } VaultStore.save(); }
 const project = () => state.projects.find(p => p.id === (calPid || currentId));
 const can = key => ROLE[role][key];
 const personName = (p, id) => p.people.find(u => u.id === id)?.name || '未指定';
@@ -221,7 +246,9 @@ const personSide = (p, id) => p.people.find(u => u.id === id)?.side || 'internal
 const visibleFor = r => item => r === 'owner' || r === 'member' || item.vis.includes(r);
 const visible = item => visibleFor(role)(item);
 // 供應商只看自己人負責的任務或被標記給供應商的任務；客戶只看標記給客戶的
-const visibleTasks = p => { const mode = can('tasks'); return p.tasks.filter(t => mode === 'all' || t.vis.includes(mode) || personSide(p, t.assignee) === mode); };
+const visibleTasksAll = p => { const mode = can('tasks'); return p.tasks.filter(t => mode === 'all' || t.vis.includes(mode) || personSide(p, t.assignee) === mode); };
+// 已取消的任務不進統計、進度與行事曆，只在任務清單勾「顯示已取消」時列出
+const visibleTasks = p => visibleTasksAll(p).filter(t => t.status !== 'cancel');
 // 進度：已完成階段算滿；進行中階段用該階段任務完成比例，沒建任務先算一半
 const stageProgress = (p, s) => { if (s.status === 'done') return 1; if (s.status !== 'doing') return 0; const ts = visibleTasks(p).filter(t => t.stage === s.id); return ts.length ? ts.filter(t => t.status === 'done').length / ts.length : 0.5; };
 const progressOf = p => p.stages.length ? Math.round(p.stages.reduce((n, s) => n + stageProgress(p, s), 0) / p.stages.length * 100) : 0;
@@ -272,18 +299,18 @@ const iconBtn = (icon, attrs, label) => `<button type="button" class="icon-btn" 
 function renderOverview() {
   const projects = state.projects;
   const openAll = projects.reduce((n, p) => n + p.confirms.filter(c => c.status === 'open').length, 0);
-  const tasksAll = projects.flatMap(visibleTasks), undone = tasksAll.filter(t => t.status !== 'done').length;
-  const dueToday = projects.flatMap(p => visibleTasks(p).filter(t => t.status !== 'done' && t.due === today()).map(t => p.name + ' · ' + t.name));
+  const tasksAll = projects.flatMap(visibleTasks), undone = tasksAll.filter(isOpen).length;
+  const dueToday = projects.flatMap(p => visibleTasks(p).filter(t => isOpen(t) && t.due === today()).map(t => p.name + ' · ' + t.name));
   $('#kpis').innerHTML = kpi('folder', 'blue', '追蹤中的專案', projects.length, projects.filter(p => p.stages.every(s => s.status === 'done')).length + ' 個已全部完成')
     + (can('confirms') ? kpi('inbox', 'amber', '待客戶確認', openAll, '件等待回覆') : '')
-    + kpi('list', 'purple', '未完成任務', undone, (() => { const r = tasksAll.filter(t => lightOf(t.due, t.status === 'done') === 'red').length; return r ? `${r} 件已過期或今天到期` : `共 ${tasksAll.length} 件你看得到的`; })())
+    + kpi('list', 'purple', '未完成任務', undone, (() => { const r = tasksAll.filter(t => lightOf(t.due, settled(t)) === 'red').length; return r ? `${r} 件已過期或今天到期` : `共 ${tasksAll.length} 件你看得到的`; })())
     + kpi('clock', dueToday.length ? 'red' : 'green', '今天到期', dueToday.length, dueToday.length ? esc(dueToday[0]) + (dueToday.length > 1 ? ` 等 ${dueToday.length} 件` : '') : '今天沒有到期的任務');
 
   $('#projects-list').innerHTML = projects.map(p => {
     const tasks = visibleTasks(p), done = tasks.filter(t => t.status === 'done').length;
     const percent = progressOf(p);
     const open = p.confirms.filter(c => c.status === 'open').length;
-    const next = p.milestones.find(m => !m.done);
+    const next = p.milestones.find(m => !m.done && !m.hold);
     return `<article class="project" data-open="${p.id}">
       <div class="project-head"><div><h2>${esc(p.name)}</h2><p class="client">${esc(p.client)} · 負責人 ${esc(p.owner)}</p></div>${donut(percent)}</div>
       <div class="stage-line">${activeStages(p).map(s => `<span class="pill doing">${esc(s.name)}</span>`).join('') || `<span class="pill na">${activeNames(p)}</span>`}<span>完成 ${doneCount(p)} / ${p.stages.length} 階段</span><span class="dim">${lightsBadge(lightCounts(p))}任務 ${done} / ${tasks.length}</span></div>
@@ -301,12 +328,12 @@ function renderSummary(p) {
   $('#p-kpis').innerHTML = kpi('layers', 'blue', '整體進度', `${progressOf(p)}%`, `完成 ${doneCount(p)} / ${p.stages.length} 階段，進行中：` + esc(activeNames(p)))
     + kpi('doc', 'green', '文件已確認', `${docsOk} / ${docs.length}`, '你看得到的文件')
     + kpi('list', 'purple', '任務完成', `${tasksDone} / ${tasks.length}`, (() => { const c = lightCounts(p); return c.red ? `${c.red} 項已過期或今天到期` : c.amber ? `${c.amber} 項本週內到期` : '沒有急件'; })())
-    + (can('confirms') ? kpi('inbox', 'amber', '待客戶確認', open, '件等待回覆') : (() => { const m = p.milestones.find(m => !m.done); return kpi('flag', 'amber', '下個里程碑', m ? fmtDate(m.date) : '—', m ? esc(m.name) : '里程碑全部完成'); })());
+    + (can('confirms') ? kpi('inbox', 'amber', '待客戶確認', open, '件等待回覆') : (() => { const m = p.milestones.find(m => !m.done && !m.hold); return kpi('flag', 'amber', '下個里程碑', m ? fmtDate(m.date) : '—', m ? esc(m.name) : '里程碑全部完成'); })());
   $('#p-goal').textContent = p.goal || '尚未填寫目標';
   $('#scope-block').hidden = !can('scope');
   $('#scope-in').innerHTML = p.scopeIn.map(s => `<li>${esc(s)}</li>`).join('') || '<li class="muted">未填</li>';
   $('#scope-out').innerHTML = p.scopeOut.map(s => `<li>${esc(s)}</li>`).join('') || '<li class="muted">未填</li>';
-  $('#milestones').innerHTML = p.milestones.map(m => `<div class="milestone ${m.done ? 'done' : ''}"><span class="dot"></span><div><strong>${esc(m.name)}</strong><small>${light(m.date, m.done)}${esc(m.date)}${can('edit') ? ` · <button class="text-button ms-toggle" data-toggle-ms="${m.id}">${m.done ? '取消完成' : '標記完成'}</button>` : ''}</small></div></div>`).join('') || empty('flag', '還沒有里程碑', '先放上合約裡約定的幾個交付點。');
+  $('#milestones').innerHTML = p.milestones.map(m => `<div class="milestone ${m.done ? 'done' : m.hold ? 'hold' : ''}"><span class="dot"></span><div><strong>${esc(m.name)}</strong><small>${light(m.date, m.done || m.hold)}${esc(m.date)}${m.hold && !m.done ? ' · 暫停' : ''}${can('edit') ? ` · <button class="text-button ms-toggle" data-toggle-ms="${m.id}">${m.done ? '取消完成' : '標記完成'}</button>${m.done ? '' : ` · <button class="text-button ms-toggle" data-hold-ms="${m.id}">${m.hold ? '恢復' : '暫停'}</button>`}` : ''}</small></div></div>`).join('') || empty('flag', '還沒有里程碑', '先放上合約裡約定的幾個交付點。');
   $('#people-panel').hidden = !can('people');
   $('#people').innerHTML = p.people.map(u => `<div class="person"><span class="avatar ${u.side}">${esc(u.name.slice(0, 1))}</span><span><strong>${esc(u.name)}</strong><small>${esc(u.role)}</small></span><span class="side ${u.side}">${SIDE[u.side]}</span></div>${contactsHtml(p, (p.contacts || []).filter(c => c.party === u.id), '聯絡人')}`).join('') + contactsHtml(p, (p.contacts || []).filter(c => !p.people.some(u => u.id === c.party)), '未歸屬的聯絡人');
 }
@@ -323,8 +350,8 @@ function stepperHtml(p, r = role) {
   return p.stages.map((s, i) => {
     const docs = s.docs.filter(v), ok = docs.filter(d => d.status === 'confirmed').length;
     const fdone = s.features.filter(f => f.status === 'done').length;
-    const past = s.status === 'done', cur = s.status === 'doing';
-    return `<button class="step ${past ? 'past' : ''} ${cur ? 'current' : ''} ${i === selectedStage ? 'selected' : ''}" data-stage="${i}"><span class="step-num">${past ? '✓' : i + 1}</span><strong>${esc(s.name)}</strong><span class="mini">文件 ${ok}/${docs.length}</span><span class="mini date">${past ? (s.doneOn ? '完成 ' + fmtDate(s.doneOn) : '已完成') : cur ? (s.enteredOn ? '開始 ' + fmtDate(s.enteredOn) : '進行中') : '尚未開始'}</span></button>`;
+    const past = s.status === 'done', cur = s.status === 'doing', held = s.status === 'hold';
+    return `<button class="step ${past ? 'past' : ''} ${cur ? 'current' : ''} ${held ? 'held' : ''} ${i === selectedStage ? 'selected' : ''}" data-stage="${i}"><span class="step-num">${past ? '✓' : i + 1}</span><strong>${esc(s.name)}</strong><span class="mini">文件 ${ok}/${docs.length}</span><span class="mini date">${past ? (s.doneOn ? '完成 ' + fmtDate(s.doneOn) : '已完成') : cur ? (s.enteredOn ? '開始 ' + fmtDate(s.enteredOn) : '進行中') : held ? '暫停' : '尚未開始'}</span></button>`;
   }).join('');
 }
 function renderStageDetail(p, s, docs) {
@@ -337,7 +364,7 @@ function renderStageDetail(p, s, docs) {
     s.gate.checklist && { ok: checkDone === s.checklist.length, text: `要做的事全部完成（${checkDone}/${s.checklist.length}）` },
   ].filter(Boolean);
   const gateOk = gates.every(g => g.ok);
-  const overdue = d => d && !s.doneOn && d < today();
+  const overdue = d => d && !s.doneOn && s.status !== 'hold' && d < today();
 
   const OWNER = { ours: '我方', client: '客戶', vendor: '供應商' };
   const docsHtml = docs.map(d => `<div class="doc"><span class="row-icon ${d.kind === 'notion' ? 'notion' : d.owner}">${d.kind === 'notion' ? 'N' : ICONS.doc}</span><div><strong>${esc(d.name)}</strong><small><span class="kind ${d.owner}">${OWNER[d.owner]}提供</span>${d.kind === 'notion' ? 'Notion 頁面，共同編輯' : '檔案／連結'}${d.vis.length ? ' · 可見：' + d.vis.map(v => ROLE[v].label).join('、') : ' · 僅內部'}${d.status === 'confirmed' && d.confirmedOn ? ' · 已確認 ' + esc(d.confirmedOn) : ''}</small></div>
@@ -345,14 +372,14 @@ function renderStageDetail(p, s, docs) {
       ${d.url ? `<a href="${esc(d.url)}" target="_blank" rel="noopener" class="${d.kind === 'notion' ? 'notion' : ''}">${d.kind === 'notion' ? '在 Notion 開啟' : '開啟連結'}</a>` : (d.kind === 'notion' && edit ? '<span class="hint inline">尚未填 Notion 連結</span>' : '')}
       ${edit ? iconBtn('edit', `data-edit-doc="${d.id}"`, '文件設定') : ''}</div></div>`).join('') || empty('doc', '這個階段沒有你看得到的文件', edit ? '按「＋ 文件」加入這個階段要交付的東西。' : '需要的話，請專案負責人開放可見範圍。');
 
-  const checkHtml = s.checklist.map(c => `<div class="check ${c.done ? 'done' : ''}"><label><input type="checkbox" data-toggle-check="${c.id}" ${c.done ? 'checked' : ''} ${edit ? '' : 'disabled'}>${light(c.due, c.done)}<span>${esc(c.text)}</span></label><input type="date" class="due-input ${!c.done && overdue(c.due) ? 'over' : ''}" value="${esc(c.due)}" data-check-due="${c.id}" title="時間節點" ${edit ? '' : 'disabled'}>${edit ? iconBtn('trash', `data-del-check="${c.id}"`, '刪除') : ''}</div>`).join('') || empty('check', '這個階段還沒列要做的事', '想到什麼先寫一行，之後再整理。');
+  const checkHtml = s.checklist.map(c => `<div class="check ${c.done ? 'done' : ''}"><label><input type="checkbox" data-toggle-check="${c.id}" ${c.done ? 'checked' : ''} ${edit ? '' : 'disabled'}>${light(c.due, c.done || s.status === 'hold')}<span>${esc(c.text)}</span></label><input type="date" class="due-input ${!c.done && overdue(c.due) ? 'over' : ''}" value="${esc(c.due)}" data-check-due="${c.id}" title="時間節點" ${edit ? '' : 'disabled'}>${edit ? iconBtn('trash', `data-del-check="${c.id}"`, '刪除') : ''}</div>`).join('') || empty('check', '這個階段還沒列要做的事', '想到什麼先寫一行，之後再整理。');
   const featHtml = s.features.map(f => `<div class="feature ${f.status}"><span class="row-icon">${ICONS.sparkle}</span><span class="feature-text">${esc(f.text)}</span>${pill(f.status, FEATURE_STATUS[f.status], edit ? `data-cycle-feature="${f.id}"` : '')}${edit ? iconBtn('trash', `data-del-feature="${f.id}"`, '刪除') : ''}</div>`).join('') || empty('sparkle', '這個階段沒有功能清單', edit ? '開發類階段可以在這裡列出要實作的功能，一條一個。' : '這個階段沒有要實作的功能。');
   const addForm = (type, placeholder) => edit ? `<form class="inline-add" data-add-${type}="${selectedStage}"><input maxlength="80" required placeholder="${placeholder}" aria-label="${placeholder}">${type === 'check' ? '<input type="date" name="due" class="due-input" aria-label="時間節點" title="時間節點（選填）">' : ''}<button class="primary small" type="submit">加入</button></form>` : '';
 
   $('#stage-detail').innerHTML = `<div class="panel">
     <div class="stage-head"><div><p class="eyebrow">階段 ${selectedStage + 1} · <span class="st-${s.status}">${STAGE_STATUS[s.status]}</span></p><h2>${esc(s.name)}</h2><p class="stage-dates">${s.enteredOn ? '開始 ' + esc(s.enteredOn) : '尚未開始'}${s.doneOn ? ' → 完成 ' + esc(s.doneOn) : ''}</p></div>
       <div class="stage-tools">${edit ? `${iconBtn('up', `data-move-stage="-1"`, '往前移')}${iconBtn('down', `data-move-stage="1"`, '往後移')}${iconBtn('edit', 'data-edit-stage', '編輯名稱與出口條件')}${iconBtn('trash', 'data-del-stage', '刪除這個階段')}<button class="outline" data-add-stage>＋ 在這之後新增階段</button>` : ''}
-      ${!edit ? '' : s.status === 'todo' ? '<button class="primary" data-stage-start>開始這個階段</button>' : s.status === 'doing' ? `<button class="primary" data-stage-done ${gateOk ? '' : 'disabled title="完成條件尚未全部達成"'}>完成這個階段 ✓</button>${gateOk ? '' : '<button class="text-button danger" data-stage-force>略過條件完成</button>'}` : '<button class="outline" data-stage-reopen>重新開啟</button>'}</div></div>
+      ${!edit ? '' : s.status === 'hold' ? '<button class="primary" data-stage-resume>恢復這個階段</button>' : s.status === 'todo' ? '<button class="primary" data-stage-start>開始這個階段</button><button class="text-button" data-stage-hold>暫停</button>' : s.status === 'doing' ? `<button class="primary" data-stage-done ${gateOk ? '' : 'disabled title="完成條件尚未全部達成"'}>完成這個階段 ✓</button>${gateOk ? '' : '<button class="text-button danger" data-stage-force>略過條件完成</button>'}<button class="text-button" data-stage-hold>暫停</button>` : '<button class="outline" data-stage-reopen>重新開啟</button>'}</div></div>
     <div class="exit"><strong>出口條件</strong><span>${esc(s.exit) || '尚未設定，按編輯鈕補上。'}</span>${gates.length ? `<ul class="gate">${gates.map(g => `<li class="${g.ok ? 'ok' : 'miss'}">${g.text}</li>`).join('')}</ul>` : '<em class="hint inline">沒有設定完成條件，隨時可標記完成。按編輯鈕可勾選。</em>'}</div>
     <div class="section-title"><div><h3>${ICONS.doc} 要交付的文件 <span class="count">${docs.filter(d => d.status === 'confirmed').length}/${docs.length}</span></h3><p>範本先給預設，實際要交什麼在這裡增刪。</p></div>${edit ? `<button class="text-button" data-add-doc="${selectedStage}">＋ 文件</button>` : ''}</div>
     <div class="doc-list">${docsHtml}</div>
@@ -368,7 +395,7 @@ function sprintPanel(p, s, edit) {
   const cards = sprints.map((sp, i) => {
     const ts = tasks.filter(t => t.sprint === sp.id), done = ts.filter(t => t.status === 'done').length;
     const percent = ts.length ? Math.round(done / ts.length * 100) : 0;
-    const c = { red: ts.filter(t => lightOf(t.due, t.status === 'done') === 'red').length, amber: ts.filter(t => lightOf(t.due, t.status === 'done') === 'amber').length };
+    const c = { red: ts.filter(t => lightOf(t.due, settled(t)) === 'red').length, amber: ts.filter(t => lightOf(t.due, settled(t)) === 'amber').length };
     return `<div class="sprint ${sp.status}">
       <div class="sprint-head"><strong>${esc(sp.name)}</strong>${pill(sp.status, STAGE_STATUS[sp.status], edit ? `data-cycle-sprint="${sp.id}"` : '')}</div>
       <div class="sprint-dates">${ICONS.clock}${sprintRange(sp)}${sp.status !== 'done' && sp.end && sp.end < today() ? ' <span class="warn-text">已超過結束日</span>' : ''}</div>
@@ -389,11 +416,13 @@ function renderTracking(p) {
   $('#sprint-filter').hidden = !sprints.length;
   $('#sprint-filter').innerHTML = '<option value="">全部 Sprint</option>' + sprints.map(sp => `<option value="${sp.id}">${esc(sp.name)}（${esc(sp.stageName)}）</option>`).join('') + '<option value="__none">未排 Sprint</option>';
   $('#sprint-filter').value = sprintFilter;
-  const tasks = all.filter(t => showDone || t.status !== 'done').filter(t => !sprintFilter || (sprintFilter === '__none' ? !t.sprint : t.sprint === sprintFilter)).sort((a, b) => (a.status === 'done') - (b.status === 'done') || (a.due || '9999').localeCompare(b.due || '9999'));
-  $('#task-count').textContent = `${all.length - doneCount} 未完成 / ${all.length}`;
+  const rank = { todo: 0, doing: 0, hold: 1, done: 2, cancel: 3 }, cancelCount = visibleTasksAll(p).length - all.length, holdCount = all.filter(t => t.status === 'hold').length;
+  const tasks = (showCancel ? visibleTasksAll(p) : all).filter(t => showDone || t.status !== 'done').filter(t => !sprintFilter || (sprintFilter === '__none' ? !t.sprint : t.sprint === sprintFilter)).sort((a, b) => rank[a.status] - rank[b.status] || (a.due || '9999').localeCompare(b.due || '9999'));
+  $('#task-count').textContent = `${all.filter(isOpen).length} 未完成 / ${all.length}${holdCount ? ` · 暫停 ${holdCount}` : ''}`;
   $('#show-done').checked = showDone;
+  $('#show-cancel').checked = showCancel; $('#show-cancel-wrap').hidden = !cancelCount && !showCancel; $('#show-cancel-label').textContent = `顯示已取消${cancelCount ? '（' + cancelCount + '）' : ''}`;
   const extra = t => [t.dueNote && `期限：${esc(t.dueNote)}`, t.note && can('edit') && `備註：${esc(t.note)}`].filter(Boolean).join('<br>');
-  $('#tasks').innerHTML = tasks.length ? `<table class="task-table"><thead><tr><th>任務</th><th>負責人</th><th>到期</th><th>階段</th><th>狀態</th>${can('edit') ? '<th></th>' : ''}</tr></thead><tbody>${tasks.map(t => `<tr class="${t.status === 'done' ? 'is-done' : ''}"><td>${light(t.due, t.status === 'done')}${esc(t.name)}${notionDirty(t) && can('edit') ? ` <span class="chip pending-sync" title="${t.notion?.url ? '有改動，下次同步會更新 Notion' : '下次同步時會新增到 Notion'}">待同步</span>` : ''}${t.sprint && findSprint(p, t.sprint) ? ` <span class="chip sprint-chip">${esc(findSprint(p, t.sprint).sp.name)}</span>` : ''}${(t.links || []).length ? `<div class="chips">${linkChips(t.links)}</div>` : ''}${extra(t) ? `<small class="task-extra">${extra(t)}</small>` : ''}${t.vis.length && can('edit') ? `<small class="hint">可見：${t.vis.map(v => ROLE[v].label).join('、')}</small>` : ''}</td><td>${esc(personName(p, t.assignee))}</td><td class="due">${t.dueStart ? `<small>${esc(t.dueStart)} →</small><br>` : ''}${esc(t.due || '—')}</td><td>${esc(p.stages.find(s => s.id === t.stage)?.name || '—')}</td><td>${pill(t.status, TASK_STATUS[t.status], can('edit') ? `data-cycle-task="${t.id}"` : '')}</td>${can('edit') ? `<td class="actions">${iconBtn('edit', `data-edit-task="${t.id}"`, '修改')}${iconBtn('trash', `data-del="tasks:${t.id}"`, '刪除')}</td>` : ''}</tr>`).join('')}</tbody></table>` : empty('check', all.length ? '未完成的任務都清空了' : '沒有你看得到的任務', all.length ? `已完成 ${doneCount} 件，勾「顯示已完成」可以看。` : '目前沒有分配給這個身分的工作。');
+  $('#tasks').innerHTML = tasks.length ? `<table class="task-table"><thead><tr><th>任務</th><th>負責人</th><th>到期</th><th>階段</th><th>狀態</th>${can('edit') ? '<th></th>' : ''}</tr></thead><tbody>${tasks.map(t => `<tr class="${['done', 'hold', 'cancel'].includes(t.status) ? 'is-' + t.status : ''}"><td>${light(t.due, settled(t))}${esc(t.name)}${notionDirty(t) && can('edit') ? ` <span class="chip pending-sync" title="${t.notion?.url ? '有改動，下次同步會更新 Notion' : '下次同步時會新增到 Notion'}">待同步</span>` : ''}${t.sprint && findSprint(p, t.sprint) ? ` <span class="chip sprint-chip">${esc(findSprint(p, t.sprint).sp.name)}</span>` : ''}${(t.links || []).length ? `<div class="chips">${linkChips(t.links)}</div>` : ''}${extra(t) ? `<small class="task-extra">${extra(t)}</small>` : ''}${t.vis.length && can('edit') ? `<small class="hint">可見：${t.vis.map(v => ROLE[v].label).join('、')}</small>` : ''}</td><td>${esc(personName(p, t.assignee))}</td><td class="due">${t.dueStart ? `<small>${esc(t.dueStart)} →</small><br>` : ''}${esc(t.due || '—')}</td><td>${esc(p.stages.find(s => s.id === t.stage)?.name || '—')}</td><td>${pill(t.status, TASK_STATUS[t.status], can('edit') ? `data-cycle-task="${t.id}"` : '')}</td>${can('edit') ? `<td class="actions">${iconBtn('edit', `data-edit-task="${t.id}"`, '修改')}${iconBtn('trash', `data-del="tasks:${t.id}"`, '刪除')}</td>` : ''}</tr>`).join('')}</tbody></table>` : empty('check', all.length ? '未完成的任務都清空了' : '沒有你看得到的任務', all.length ? `已完成 ${doneCount} 件，勾「顯示已完成」可以看。` : '目前沒有分配給這個身分的工作。');
 
   $('#confirms-panel').hidden = !can('confirms');
   $('#confirms').innerHTML = p.confirms.map(c => `<div class="row"><div>${light(c.due, c.status !== 'open')}${esc(c.text)}<small>提出於 ${esc(c.askedOn)}${c.due ? ' · 回覆期限 ' + esc(c.due) : ''}</small>${evChips(c.evidence)}</div><div class="ops">${pill(c.status, c.status === 'open' ? '等待回覆' : '已回覆', (can('edit') || role === 'client') ? `data-cycle-confirm="${c.id}"` : '')}${can('edit') ? iconBtn('trash', `data-del="confirms:${c.id}"`, '刪除') : ''}</div></div>`).join('') || empty('check', '目前沒有等客戶回覆的事', '進度沒有卡在對方手上。');
@@ -451,7 +480,7 @@ function renderCalendar() {
     const d = new Date(start); d.setDate(start.getDate() + i);
     const iso = localISO(d), out = d.getMonth() !== m - 1, wk = d.getDay() === 0 || d.getDay() === 6;
     const cards = items.filter(x => x.t.due === iso).map(({ p, t }) => {
-      const light = lightOf(t.due, t.status === 'done');
+      const light = lightOf(t.due, settled(t));
       const range = t.dueStart && t.dueStart !== t.due ? `<small>${fmtDate(t.dueStart)}–${fmtDate(t.due)}</small>` : '';
       return `<button type="button" class="cal-card light-${light}" data-cal-task="${p.id}:${t.id}" title="${esc(p.name + '｜' + t.name)}"><span class="cal-title">【${esc(shortName(p))}】${esc(t.name)}</span>${range}<span class="pill ${t.status}">${TASK_STATUS[t.status]}</span></button>`;
     }).join('');
@@ -476,7 +505,7 @@ function renderMeeting() {
       <div class="panel"><h2>${ICONS.doc} 進行中階段要交付的文件</h2>${list(docs, d => `<div class="m-row"><span class="row-icon ${d.kind === 'notion' ? 'notion' : d.owner}">${d.kind === 'notion' ? 'N' : ICONS.doc}</span><div><strong>${esc(d.name)}</strong><small>${act.length > 1 ? esc(d.stageName) + ' · ' : ''}${d.owner === 'ours' ? '我方提供' : d.owner === 'client' ? '客戶提供' : '供應商提供'}${d.confirmedOn ? ' · 已確認 ' + esc(d.confirmedOn) : ''}</small></div>${pill(d.status, DOC_STATUS[d.status], canNote ? `data-cycle-doc="${d.id}"` : '')}</div>`, '進行中的階段沒有要給客戶看的文件。')}</div>
       <div class="panel m-focus"><h2>${ICONS.inbox} 待客戶確認 <span class="count">${open.length}</span></h2>${list(open, c => `<div class="m-row"><div><strong>${esc(c.text)}</strong><small>提出於 ${esc(c.askedOn)}</small></div>${pill('open', '等待回覆', canAnswer ? `data-cycle-confirm="${c.id}"` : '')}</div>`, '沒有等客戶回覆的事。')}${answered.length ? `<details class="m-more"><summary>已回覆 ${answered.length} 件</summary>${answered.map(c => `<div class="m-row"><div><strong>${esc(c.text)}</strong></div>${pill('answered', '已回覆', canAnswer ? `data-cycle-confirm="${c.id}"` : '')}</div>`).join('')}</details>` : ''}</div>
       <div class="panel"><h2>${ICONS.leaf} 變更需求</h2>${list(p.changes, c => `<div class="m-row"><div><strong>${esc(c.text)}</strong><small>${esc(c.by)} · ${esc(c.date)} · 範圍外，另行報價</small></div>${pill(c.quote, QUOTE[c.quote], canNote ? `data-cycle-change="${c.id}"` : '')}</div>`, '沒有變更需求。')}</div>
-      <div class="panel"><h2>${ICONS.flag} 里程碑</h2>${list(p.milestones, m => `<div class="m-row ${m.done ? 'done' : ''}"><div><strong>${light(m.date, m.done)}${esc(m.name)}</strong><small>${esc(m.date)}</small></div>${pill(m.done ? 'done' : 'todo', m.done ? '完成' : '未到')}</div>`, '還沒有里程碑。')}</div>
+      <div class="panel"><h2>${ICONS.flag} 里程碑</h2>${list(p.milestones, m => `<div class="m-row ${m.done ? 'done' : ''}"><div><strong>${light(m.date, m.done || m.hold)}${esc(m.name)}</strong><small>${esc(m.date)}</small></div>${pill(m.done ? 'done' : m.hold ? 'hold' : 'todo', m.done ? '完成' : m.hold ? '暫停' : '未到')}</div>`, '還沒有里程碑。')}</div>
     </div>
     ${canNote ? `<form class="m-note" id="meeting-note"><input maxlength="200" placeholder="會議中記下：決定了什麼、或要請客戶回覆什麼…" aria-label="會議紀錄" required><button class="primary" type="submit" value="decision">記為決策</button><button class="outline" type="submit" value="confirm">記為待客戶確認</button></form>` : ''}`;
 }
@@ -808,32 +837,56 @@ function renderInbox() {
 // 負責人用名稱對人員清單；對不到就留空，由你在任務上補
 const resolvePerson = (p, name) => !name ? '' : (p.people.find(u => u.name === name) || p.people.find(u => name.includes(u.name) || u.name.includes(name)))?.id || '';
 function applyInboxItem(b, it) {
+  if (!Object.hasOwn(INBOX_KIND, it.kind)) throw Error('不支援的更新類型：' + it.kind);
+  if (typeof it.summary !== 'string' || !it.summary.trim()) throw Error('更新缺少內容');
   // 新案啟動包：收件匣帶來整個專案的骨幹，接受後用階段範本建立，跟手動「新增專案」同一套結構
   if (it.kind === 'project') { const d = it.data || {}; const t = TEMPLATES[d.template] ? d.template : 'standard'; state.projects.push({ id: uid(), name: it.summary, client: d.client || '', owner: d.owner || '', start: d.start || '', due: d.due || '', goal: d.goal || '', scopeIn: d.scopeIn || [], scopeOut: d.scopeOut || [], template: t, stageIndex: 0, people: (d.people || []).map(u => ({ id: 'u-' + uid(), name: u.name, side: u.side || 'internal', role: u.role || '負責方' })), milestones: (d.milestones || []).map(m => ({ id: 'm-' + uid(), name: m.name, date: m.date || '', done: false })), stages: buildStages(t).map((s, i) => ({ ...s, sprints: [], status: i === 0 ? 'doing' : 'todo' })), tasks: [], confirms: [], changes: [], decisions: [], risks: [], updatedAt: stamp() }); return; }
-  const p = state.projects.find(p => p.id === b.projectId); if (!p) return; const d = it.data || {};
+  const p = state.projects.find(p => p.id === b.projectId); if (!p) throw Error('找不到要更新的專案'); const d = it.data || {};
   const ev = (d.evidence || []).map(e => ({ ...e }));
   if (it.kind === 'task') p.tasks.push({ id: 't-' + uid(), name: it.summary, assignee: resolvePerson(p, d.assignee), due: d.due || '', dueStart: '', dueNote: d.dueNote || '', stage: p.stages[primaryIndex(p)]?.id || '', sprint: '', status: 'todo', vis: d.vis || [], links: d.links || [], sync: false, basis: d.basis || b.source, note: d.note || '', confirmBy: '' });
   if (it.kind === 'confirm') p.confirms.push({ id: uid(), text: it.summary, askedOn: d.askedOn || today(), status: 'open', due: d.due || '', evidence: ev });
   if (it.kind === 'decision') p.decisions.push({ id: uid(), text: it.summary, by: d.by || '', date: d.date || today(), evidence: ev });
   if (it.kind === 'change') p.changes.push({ id: uid(), text: it.summary, by: d.by || '', date: d.date || today(), quote: 'pending', evidence: ev });
   // 補依據：對方回信後，把回覆掛到原本那筆上；setStatus 可順便把待確認改成已回覆
-  if (it.kind === 'evidence') { const target = (p[d.list] || []).find(x => x.id === d.targetId); if (target) { (target.evidence ??= []).push(...ev); if (d.setStatus) target.status = d.setStatus; } }
+  if (it.kind === 'evidence') {
+    if (!['tasks', 'confirms', 'decisions', 'changes'].includes(d.list)) throw Error('依據的目標清單不正確');
+    const target = (p[d.list] || []).find(x => x.id === d.targetId);
+    if (!target) throw Error('找不到要補依據的原項目；請核對來源指定的項目');
+    if (!ev.length) throw Error('沒有提供可加入的依據');
+    if (d.setStatus && !(d.list === 'confirms' ? ['open', 'answered'] : d.list === 'tasks' ? ['todo', 'doing', 'done'] : []).includes(d.setStatus)) throw Error('回覆或任務狀態不正確');
+    (target.evidence ??= []).push(...ev); if (d.setStatus) target.status = d.setStatus;
+  }
   // 聯絡人：同名的更新資料，沒有的新增；所屬用協作對象的名稱對
   if (it.kind === 'contact') { const data = { name: it.summary, party: resolvePerson(p, d.party), power: d.power || 'window', duty: d.duty || '', email: d.email || '', note: d.note || '' }; const old = (p.contacts ??= []).find(c => c.name === it.summary); if (old) Object.assign(old, data); else p.contacts.push({ id: 'c-' + uid(), ...data }); }
-  // 對外連結：給客戶或夥伴看的進度頁等，同名的換成新網址
-  if (it.kind === 'link') { p.links = (p.links || []).filter(l => l.label !== d.label); p.links.push({ label: d.label || it.summary, url: d.url }); }
+  // 專案連結：同名的換成新網址。audience 是 client 才會出現在客戶版進度頁，沒標一律當內部
+  if (it.kind === 'link') { p.links = (p.links || []).filter(l => l.label !== d.label); p.links.push({ label: d.label || it.summary, url: d.url, audience: d.audience === 'client' ? 'client' : 'internal' }); }
   p.updatedAt = stamp();
+}
+function processInbox(verb, id) {
+  const errors = []; let applied = 0;
+  if (!['accept', 'accept-batch', 'skip'].includes(verb)) return { applied, errors: ['不支援的操作'] };
+  if (cacheLoadError) return { applied, errors: ['請先恢復有效的專案資料'] };
+  for (const b of inboxPending(null)) for (const it of b.items) {
+    if (verb === 'accept-batch' ? b.id !== id : it.id !== id) continue;
+    if (!it.id || typeof it.id !== 'string') { errors.push('更新缺少識別碼'); continue; }
+    if (Object.hasOwn(state.inboxDone || {}, it.id)) continue;
+    const previous = state; state = JSON.parse(JSON.stringify(state));
+    try {
+      if (verb !== 'skip') applyInboxItem(b, it);
+      validateWorkData(state);
+      Object.defineProperty(state.inboxDone ??= {}, it.id, { value: verb === 'skip' ? 'skipped' : 'accepted', enumerable: true, writable: true, configurable: true });
+      applied++;
+    } catch (err) { state = previous; errors.push((it.summary || it.id) + '：' + err.message); }
+  }
+  return { applied, errors };
 }
 document.addEventListener('click', e => {
   if (e.target.closest('#guide-btn')) { $('#guide-dialog').showModal(); return; }
   if (e.target.closest('#inbox-btn')) { $('#inbox-dialog').showModal(); renderInbox(); return; }
   const act = e.target.closest('[data-inbox]')?.dataset.inbox; if (!act) return;
-  const [verb, id] = act.split(':'); const done = (state.inboxDone ??= {});
-  for (const b of inboxPending(null)) for (const it of b.items) {
-    if (verb === 'accept-batch' ? b.id !== id : it.id !== id) continue;
-    if (verb !== 'skip') applyInboxItem(b, it);
-    done[it.id] = verb === 'skip' ? 'skipped' : 'accepted';
-  }
+  const sep = act.indexOf(':'); const verb = act.slice(0, sep), id = act.slice(sep + 1);
+  const result = processInbox(verb, id);
+  if (result.errors.length) alert('以下更新尚未接受，原項目已保留：\n' + result.errors.join('\n'));
   save(); render();
 });
 window.addEventListener('focus', loadInbox);
@@ -863,7 +916,10 @@ document.addEventListener('click', e => {
   if (d.cycleTask) { const t = p.tasks.find(t => t.id === d.cycleTask); t.status = cycle(['todo', 'doing', 'done'], t.status); save(); render(); }
   if (d.cycleConfirm) { const c = p.confirms.find(c => c.id === d.cycleConfirm); c.status = c.status === 'open' ? 'answered' : 'open'; save(); render(); }
   if (d.cycleChange) { const c = p.changes.find(c => c.id === d.cycleChange); c.quote = cycle(['pending', 'quoted', 'agreed', 'declined'], c.quote); save(); render(); }
-  if (d.toggleMs) { const m = p.milestones.find(m => m.id === d.toggleMs); m.done = !m.done; save(); render(); }
+  if (d.toggleMs) { const m = p.milestones.find(m => m.id === d.toggleMs); m.done = !m.done; if (m.done) delete m.hold; save(); render(); }
+  if (d.holdMs) { const m = p.milestones.find(m => m.id === d.holdMs); if (m.hold) delete m.hold; else m.hold = true; save(); render(); }
+  if ('stageHold' in d) { const s = p.stages[selectedStage], ts = p.tasks.filter(t => t.stage === s.id && isOpen(t)); s.holdFrom = s.status; s.status = 'hold'; if (ts.length && confirm(`同時把這個階段 ${ts.length} 筆未完成的任務標為暫停？`)) ts.forEach(t => t.status = 'hold'); save(); render(); }
+  if ('stageResume' in d) { const s = p.stages[selectedStage], ts = p.tasks.filter(t => t.stage === s.id && t.status === 'hold'); s.status = s.holdFrom || (s.enteredOn ? 'doing' : 'todo'); delete s.holdFrom; if (ts.length && confirm(`同時把這個階段 ${ts.length} 筆暫停的任務恢復為待辦？`)) ts.forEach(t => t.status = 'todo'); syncPrimary(p); save(); render(); }
   if ('stageStart' in d) { const s = p.stages[selectedStage]; s.status = 'doing'; s.enteredOn ||= today(); save(); render(); }
   if ('stageDone' in d || 'stageForce' in d) {
     const s = p.stages[selectedStage];
@@ -905,9 +961,12 @@ document.addEventListener('click', e => {
 });
 $('#role').onchange = e => { role = e.target.value; render(); };
 $('#show-done').onchange = e => { showDone = e.target.checked; render(); };
+$('#show-cancel').onchange = e => { showCancel = e.target.checked; render(); };
 $('#sprint-filter').onchange = e => { sprintFilter = e.target.value; render(); };
 // 從網址 hash 還原上次停留的專案與分頁
 { const [id, tab] = location.hash.slice(1).split('/'); if (state.projects.some(p => p.id === id)) { currentId = id; if (['summary', 'stages', 'tracking', 'specs'].includes(tab)) currentTab = tab; if (tab === 'meeting') meeting = true; } }
 render();
 // 資料正本在 iCloud 資料夾的 work.json；連結後覆寫目前 state 並重畫
-VaultStore.attach({ el: $('#store-status'), filename: 'work.json', get: () => state, set: data => { state = normalize(data); if (currentId && !state.projects.some(p => p.id === currentId)) currentId = null; selectedStage = null; render(); loadInbox(); loadSpecs(); } });
+VaultStore.attach({ el: $('#store-status'), filename: 'work.json', get: () => state, canInitialize: () => !cacheLoadError, validate: data => normalize(data), set: data => { const next = normalize(data); if (cacheLoadError && unreadableCache !== null) localStorage.setItem(KEY + '-unreadable-backup', unreadableCache); localStorage.setItem(KEY, JSON.stringify(next)); state = next; cacheLoadError = false; if (currentId && !state.projects.some(p => p.id === currentId)) currentId = null; selectedStage = null; render(); loadInbox(); loadSpecs(); } });
+
+window.addEventListener('beforeunload', e => { if (browserSaveFailed) { e.preventDefault(); e.returnValue = ''; } });
