@@ -72,8 +72,64 @@
 @media (max-width: 540px) {
   .project-grid, .concept-flow, .career-map ol { grid-template-columns: 1fr; }
 }
+
+.career-title { display: grid; grid-template-columns: minmax(0,.73fr) minmax(0,1fr); align-items: start; column-gap: 28px; }
+.career-title h2 { font-size: clamp(35px,4.5vw,60px); line-height: 1.06; }
+.career-title p { max-width: 49ch; }
+.journey {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  color: #f1f8eb;
+  padding: clamp(20px,3.9vw,50px);
+  border-radius: 14px;
+  background-color: #15392f;
+  background-image: radial-gradient(ellipse at 0% 100%, #346957 0%, transparent 70%),
+    radial-gradient(ellipse at 100% 0%, #315747 0%, transparent 45%),
+    repeating-radial-gradient(ellipse at 72% 96%, transparent 0 22px, #c0e1bc16 23px, transparent 24px 43px);
+}
+.journey figcaption { position: relative; display: flex; flex-wrap: wrap; gap: 4px 15px; align-items: baseline; color: #fff; margin-bottom: 22px; }
+.journey figcaption > span { font-size: 20px; font-weight: 750; }
+.journey figcaption small { color: #d3ead5; }
+.journey ol { position: relative; column-gap: clamp(14px,2.4vw,32px); margin: 0; }
+.journey ol::before {
+  content: ''; position: absolute; z-index: -1; left: 10px; right: 10px; top: 11px; height: 2px;
+  background: repeating-linear-gradient(90deg, #b6d9ab 0 7px, transparent 7px 12px);
+}
+.journey li { position: relative; display: flex; flex-direction: column; padding: 39px 0 0; border: 0; background: transparent; }
+.journey li::before { content: ''; position: absolute; inset: 3px auto auto 0; width: 15px; height: 15px; border-radius: 50%; border: 2px solid #caefae; background: #15392f; box-shadow: 0 0 0 4px #15392f; }
+.journey li:last-child::before { background: #caefae; }
+.journey li span { color: #cfea9f; letter-spacing: .045em; }
+.journey li p { color: #ecf4e9; }
+.journey li a { margin-top: auto; color: #e6fbc2; width: fit-content; }
+.writing-block, .contact-block {
+  display: grid; grid-template-columns: minmax(0,1fr) minmax(0,.8fr); gap: 20px;
+  align-items: center; border-top: 1px solid var(--line); padding: 30px 0;
+}
+.writing-block h2, .contact-block h2 { font-size: clamp(26px,3.5vw,38px); }
+.writing-block p:last-child, .contact-block p { margin-bottom: 0; }
+.reading-entry { display: grid; gap: 7px; text-decoration: none; background: #ebf1dd; border-radius: 5px; border-left: 3px solid var(--teal); padding: 17px 19px; }
+.reading-entry:hover { background: #e0eccb; }
+.reading-entry span { font-size: 14px; color: #2c6453; }
+.reading-entry span:last-child { text-decoration: underline; }
+.contact-links { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; }
+.contact-links a { font-weight: 700; }
+.contact-links .primary { margin-top: 0; }
+@media (max-width: 900px) {
+  .journey ol { row-gap: 22px; }
+  .journey ol::before { display: none; }
+  .journey li::after { content: ''; position: absolute; top: 11px; left: 18px; right: 0; border-top: 1px dashed #abd2a2; }
+}
+@media (max-width: 600px) {
+  .career-title, .writing-block, .contact-block, .journey ol { grid-template-columns: minmax(0,1fr); }
+  .journey ol { padding-left: 20px; }
+  .journey ol::before { display: block; top: 8px; bottom: 0; left: 7px; right: auto; height: auto; width: 1px; background: repeating-linear-gradient(#b6d9ab 0 5px, transparent 5px 9px); }
+  .journey li { padding: 0 0 0 10px; }
+  .journey li::before { left: -19px; top: 4px; width: 11px; height: 11px; }
+  .journey li::after { display: none; }
+}
 </style></head><body>
-<header><a class="brand" href="#top"><b>J.</b> Justin Hsiao</a><nav aria-label="主要導覽"><a href="#projects">實作作品</a><a href="#work">案例概念</a><a href="#quest">教材設計</a><a href="#about">從思想到實作</a></nav></header>
+<header><a class="brand" href="#top"><b>J.</b> Justin Hsiao</a><nav aria-label="主要導覽"><a href="#projects">實作作品</a><a href="#work">案例概念</a><a href="#quest">教材設計</a><a href="#about">從思想到實作</a><a href="#contact">聯絡</a></nav></header>
 <main id="top"><section class="hero"><div class="intro"><small>Justin Hsiao · Forward Deployed Engineer</small><h1>從需求到交付，<br><em>我實際做了什麼。</em></h1><p>我是 Justin Hsiao。我把一路累積的前後端工程、專案管理和 AI 實作帶進 FDE 工作，用原型對焦需求，接著把系統做出來、部署並交接。</p><div class="hero-actions"><a class="primary" href="#projects">看實作作品</a><a class="textlink" href="#work">看交付案例</a></div></div><figure class="heroart"><div class="scene"><i class="actor" aria-hidden="true"></i></div><figcaption><span>《專案冒險》</span><a href="https://hhhjustin.github.io/project-adventure/" target="_blank" rel="noopener">進入原型試玩 ↗</a></figcaption></figure></section>
 <section id="projects" class="featured">
   <h2>實作作品</h2>
@@ -119,17 +175,17 @@
       <div class="project-copy">
         <p class="tag">網頁 Demo · Bot 為本機原型</p>
         <h3>LINE 分帳小幫手</h3>
-        <p>算出各自應付多少，再試一次有人補記新帳時的結清流程。</p>
-        <a class="project-link" href="demos/split.html" target="_blank" rel="noopener">開啟分帳 Demo</a>
+        <p>走完一個月的群組聊天，從記帳、指定分攤到月底查帳、補記與結清。</p>
+        <a class="project-link" href="demos/split.html" target="_blank" rel="noopener">試玩整月分帳</a>
       </div>
     </article>
     <article>
       <div class="project-visual visual-split" aria-hidden="true"><span>交付範圍</span><span>版本決策</span></div>
       <div class="project-copy">
-        <p class="tag">互動案例 · 情境改編</p>
-        <h3>送審前遇到需求變更</h3>
-        <p>選一個你會先問的問題，再看我如何拆分版本，讓驗收與變更都有明確去處。</p>
-        <a class="project-link" href="demos/decision.html" target="_blank" rel="noopener">試玩交付決策</a>
+        <p class="tag">專案交付 · 去識別化案例</p>
+        <h3>一次 App 專案怎麼走到驗收</h3>
+        <p>從開案的決策權、原型提案和交付範圍，到送審前變更、拆版與下一案的做法。</p>
+        <a class="project-link" href="demos/decision.html" target="_blank" rel="noopener">看完整交付案例</a>
       </div>
     </article>
   </div>
@@ -195,18 +251,38 @@
 </section>
 
 <section id="about" class="career">
-  <div class="title">
+  <div class="title career-title">
     <h2>從思想到實作</h2>
-    <p>前後端讓我能自己把工具做出來，專案管理讓我能和團隊釐清範圍、做取捨並完成交接。這些能力來自不同階段的累積，現在匯合成一套從需求走到交付的工作方式。</p>
+    <p>工程、專案管理和創作，是我在不同階段累積的能力。現在我把它們用在同一個流程裡，從和客戶對需求，到自己做出工具、部署交接，再把經驗整理成別人能用的教材。</p>
   </div>
-  <figure class="career-map">
-    <figcaption>以《交付者之路》的職涯圖鑑為基礎，對照我在作品中如何運用這些能力。</figcaption>
+  <figure class="career-map journey">
+    <figcaption><span>我的工作流程</span><small>取自《交付者之路》的職涯圖鑑</small></figcaption>
     <ol>
-      <li><span>商業與產品 · UX 研究</span><h3>弄清楚問題</h3><p>從訪談找出原本的流程、誰會受影響，以及現在還缺哪些資訊。</p><a href="demos/intake.html" target="_blank" rel="noopener">看需求 Intake</a></li>
-      <li><span>決策 · 系統分析</span><h3>把需求寫清楚</h3><p>把角色、例外和驗收條件定清楚。遇到變更時，先確認影響再決定交付範圍。</p><a href="demos/decision.html" target="_blank" rel="noopener">看版本決策</a></li>
-      <li><span>系統設計 · AI 協作</span><h3>把方案做出來</h3><p>用前後端實作和 AI 把流程做成可操作原型，用具體情境和團隊驗證。</p><a href="https://hhhjustin.github.io/project-workbench/" target="_blank" rel="noopener">看專案工作台</a></li>
-      <li><span>QA 與交付 · 產品營運</span><h3>驗證、部署與交接</h3><p>確認使用者能完成工作，再把操作、維運和後續追蹤方式一起交付。</p><a href="demos/pmo.html" target="_blank" rel="noopener">看 PMO 儀表板</a></li>
+      <li><span class="stop-label">需求探索</span><h3>把問題問清楚</h3><p>從訪談確認誰會用、卡在哪一步、誰能拍板，讓待確認事項有負責人。</p><a href="demos/intake.html" target="_blank" rel="noopener">看需求 Intake</a></li>
+      <li><span class="stop-label">原型與規格</span><h3>拿原型對需求</h3><p>把客戶描述的流程做成可操作原型。會議中逐步核對角色、畫面和例外，再收斂成範圍與驗收條件。</p><a href="demos/decision.html" target="_blank" rel="noopener">看原型如何帶進下一案</a></li>
+      <li><span class="stop-label">工程與交付</span><h3>從開發做到部署</h3><p>我能接手前後端實作，和使用者一起驗證，再處理部署、操作文件與維護交接。</p><a href="demos/pmo.html" target="_blank" rel="noopener">看 PMO 儀表板</a></li>
+      <li><span class="stop-label">知識整理</span><h3>把經驗做成教材</h3><p>用簡單動畫呈現決策前後，再把需求與驗收做成能操作、能交作業的學習遊戲。</p><a href="https://delivery-quest-rpg.cuteshrew2.chatgpt.site/" target="_blank" rel="noopener">試玩《交付者之路》</a></li>
     </ol>
   </figure>
+</section>
+<section id="writing" class="writing-block">
+  <div>
+    <p class="tag">方格子 · 一起來Yeah讀</p>
+    <h2>我怎麼把想法做成工具</h2>
+    <p>在方格子，我寫下工具從哪個工作問題開始、自己試用了什麼，以及哪些地方還要調整。</p>
+  </div>
+  <a class="reading-entry" href="https://vocus.cc/article/6af9a051fd8978000126e1c0" target="_blank" rel="noopener">
+    <span>對應作品 · 專案工作台</span>
+    <strong>【AI Agent系列】實作自己的專案管理平台</strong>
+    <span>閱讀文章</span>
+  </a>
+</section>
+<section id="contact" class="contact-block" aria-labelledby="contact-title">
+  <div><h2 id="contact-title">聯絡我</h2><p>如果你想聊職涯合作、專案需求或作品，歡迎來信。</p></div>
+  <div class="contact-links">
+    <a class="primary" href="mailto:yeahhhhh225@gmail.com">寫信給 Justin</a>
+    <a href="https://www.linkedin.com/in/justin-hsiao-330a35291/" target="_blank" rel="noopener">LinkedIn</a>
+    <a href="https://vocus.cc/salon/yeahbook" target="_blank" rel="noopener">方格子</a>
+  </div>
 </section>
 </main><footer>Justin Hsiao <span>專案現場 · 作品集</span></footer></body></html>

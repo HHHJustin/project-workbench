@@ -5,21 +5,37 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>LINE 分帳小幫手｜Justin Hsiao</title>
   <link rel="stylesheet" href="demo.css">
-  <script src="demos.js" defer></script>
+  <link rel="stylesheet" href="split.css">
+  <script src="split.js" defer></script>
 </head>
-<body data-demo="split">
+<body>
 <header><a href="../#projects">Justin Hsiao · 實作作品</a></header>
-<main>
-  <div class="intro"><span>互動 Demo · 虛構資料</span><h1>LINE 分帳小幫手</h1><p>兩人平均分攤晚餐，先確認誰該轉帳給誰，再試試有人補記一筆帳時，結清流程會怎麼變。</p></div>
-
-<section class="panel exercise" aria-labelledby="split-title">
-  <h2 id="split-title">晚餐與追加費用</h2>
-  <p id="bill-total">目前總額 1,000 元，每人應付 500 元。</p>
-  <label for="demo-paid">我先墊 <output id="demo-paid-out" for="demo-paid">700 元</output></label>
-  <input id="demo-paid" type="range" min="0" max="1000" step="10" value="700">
-  <div class="switch"><button type="button" class="primary" id="check-bill">查帳</button><button type="button" id="add-bill">補記飲料 200 元</button><button type="button" id="settle-bill" disabled>確認結清</button><button type="button" id="reset-bill">重來</button></div>
-  <p class="hint" id="bill-result" role="status">按「查帳」計算轉帳建議。</p>
-</section>
+<main class="split-layout">
+  <section class="split-context">
+    <p class="eyebrow">LINE Bot · 群組聊天模擬</p>
+    <h1>分帳小幫手</h1>
+    <p>三個朋友從 12 月第一筆晚餐開始記帳。跟著群組聊天走完一整個月，看看月末有人補記一筆時，Bot 怎麼確認結清金額。</p>
+    <ol id="month-steps" class="month-steps" aria-label="月份流程">
+      <li aria-current="step"><span>12/01</span><strong>加入群組，記第一筆</strong></li>
+      <li><span>12/12–22</span><strong>指定成員與全員分攤</strong></li>
+      <li><span>12/31</span><strong>查整月帳目</strong></li>
+      <li><span>12/31 · 補登</span><strong>補記後重新查帳</strong></li>
+      <li><span>12/31 · 結清</span><strong>確認轉帳，留下紀錄</strong></li>
+    </ol>
+    <p class="note">使用虛構資料，將多輪輸入濃縮成幾個操作。實際轉帳由群組成員自行完成。</p>
+  </section>
+  <section class="chat" aria-labelledby="chat-title">
+    <header class="chat-header">
+      <div class="chat-avatar" aria-hidden="true">$</div>
+      <div><h2 id="chat-title">十二月生活帳</h2><p>小安・阿哲・小宇・分帳小幫手</p></div>
+      <button type="button" id="reset" class="reset">重玩</button>
+    </header>
+    <div id="chat-log" class="chat-log" role="log" aria-label="群組聊天紀錄" tabindex="0"></div>
+    <div class="chat-footer">
+      <p>選一個動作，繼續群組對話</p>
+      <div id="chat-actions" class="chat-actions"></div>
+    </div>
+  </section>
   <noscript><p>請啟用 JavaScript 操作這個 Demo。</p></noscript>
 </main>
 </body>

@@ -3,24 +3,109 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>送審前遇到需求變更｜Justin Hsiao</title>
+  <title>一次 App 專案怎麼走到驗收｜Justin Hsiao</title>
   <link rel="stylesheet" href="demo.css">
-  <script src="demos.js" defer></script>
+  <style>
+    .case-head{padding:34px clamp(18px,4vw,45px);background:#163e35;color:#fff;border-radius:9px;margin-bottom:22px}
+    .case-head .eyebrow{color:#c9e6cf}.case-head p{max-width:53ch;margin-bottom:0}
+    .case-layout{display:grid;grid-template-columns:minmax(190px,.45fr) minmax(0,1.4fr);gap:20px;align-items:start}
+    .case-nav button{border-left:3px solid #9bb3a7}.case-nav button[aria-pressed="true"]{border-left-color:#d1ec91}
+    .case-layout ul{padding-left:1.35em}.case-layout li+li{margin-top:6px}
+    .case-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
+    .case-columns>div{background:#edf3e7;border:1px solid #cad7ce;padding:14px;border-radius:6px}.case-columns p{margin:0}
+    .case-pagination{display:flex;justify-content:space-between;gap:10px;margin-top:16px}.case-pagination button{min-width:104px}
+    @media(max-width:660px){.case-layout,.case-columns{grid-template-columns:1fr}.case-nav{display:flex;overflow:auto}.case-nav button{width:auto;white-space:nowrap}}
+  </style>
 </head>
-<body data-demo="decision">
+<body>
 <header><a href="../#projects">Justin Hsiao · 實作作品</a></header>
 <main>
-  <div class="intro"><span>互動 Demo · 虛構資料</span><h1>送審前遇到需求變更</h1><p>即將進入驗收，客戶希望調整使用流程。選一個會先問的問題，再看我當時怎麼協調。</p></div>
-
-<section class="panel exercise" aria-labelledby="decision-title">
-  <h2 id="decision-title">你會先確認什麼？</h2>
-  <div class="stack">
-    <button type="button" data-decision="scope" aria-pressed="false">這一版一定要驗收哪些功能？</button>
-    <button type="button" data-decision="impact" aria-pressed="false">如果現在改，會影響哪些人和流程？</button>
+  <div class="case-head">
+    <p class="eyebrow">交付案例 · 去識別化重述</p>
+    <h1>一次 App 專案<br>怎麼走到驗收與送審</h1>
+    <p>從第一次開案、範圍和決策權沒有對齊，到送審前出現流程變更，我如何協調當期交付與下一版範圍。</p>
   </div>
-  <p class="hint" id="decision-result" role="status">選擇上面的問題查看對應的取捨。</p>
-</section>
-  <noscript><p>請啟用 JavaScript 操作這個 Demo。</p></noscript>
+  <div class="case-layout">
+    <nav class="stack case-nav" aria-label="案例章節">
+      <button type="button" aria-pressed="true" data-open="0">開案與決策權</button>
+      <button type="button" aria-pressed="false" data-open="1">範圍與原型</button>
+      <button type="button" aria-pressed="false" data-open="2">送審前的變更</button>
+      <button type="button" aria-pressed="false" data-open="3">拆版與驗收</button>
+      <button type="button" aria-pressed="false" data-open="4">帶到下一案</button>
+    </nav>
+    <div class="panel">
+      <article data-chapter>
+        <h2 tabindex="-1">開案時，先弄清楚誰能拍板</h2>
+        <p>這是我第一次主責 App 專案管理。客戶有多位窗口，對同一個需求的理解和推進速度不同。團隊也在學習 App 交付的做法，開案時還有不少細節待確認。</p>
+        <div class="hint"><strong>我需要釐清</strong><p>誰能確認需求？範圍變動時由誰決定？這個版本要以哪些條件驗收？</p></div>
+      </article>
+      <article data-chapter hidden>
+        <h2 tabindex="-1">把抽象範圍拆成可以對焦的畫面</h2>
+        <p>我擔心當期時程無法容納當時討論的範圍，提議用 AI 先做後台欄位原型，讓客戶對照畫面逐欄確認。我們最後先等 UX 設計稿出來，原型提案停在這一階段。</p>
+        <div class="case-columns">
+          <div><h3>當時的提案</h3><p>先拿低成本原型對齊欄位與流程，提早暴露不同解讀。</p></div>
+          <div><h3>當時採用的順序</h3><p>等設計稿完成後再一起確認，因此流程共識還有待追蹤。</p></div>
+        </div>
+      </article>
+      <article data-chapter hidden>
+        <h2 tabindex="-1">接近上線時，使用流程又被提出修改</h2>
+        <p>先前在會議裡收到的確認，還沒經過客戶端最終拍板。客戶要求調整使用流程時，我需要同時處理當期驗收和下一版範圍。</p>
+        <h3>你會先問哪一題？</h3>
+        <div class="switch" aria-label="先確認的問題">
+          <button type="button" data-question="scope" aria-pressed="false">這一版要驗收哪些功能？</button>
+          <button type="button" data-question="impact" aria-pressed="false">現在改會影響哪些工作？</button>
+          <button type="button" data-question="owner" aria-pressed="false">這次變更由誰確認？</button>
+        </div>
+        <p class="hint" id="thinking" role="status">點一下，看看各自要釐清的交付條件。</p>
+      </article>
+      <article data-chapter hidden>
+        <h2 tabindex="-1">把當期交付與變更分到兩個版本</h2>
+        <div class="case-columns">
+          <div><h3>0.5｜完成階段驗收並送審</h3><p>保留已交付的版本範圍，先完成階段驗收，再提交 App 審查。</p></div>
+          <div><h3>1.0｜承接流程變更</h3><p>把新的使用流程排入後續範圍，依確認結果安排下一版。</p></div>
+        </div>
+        <p>我負責協調版本邊界與交付節點。這一階段取得驗收單，隨後完成送審。</p>
+      </article>
+      <article data-chapter hidden>
+        <h2 tabindex="-1">下一案，把對焦往前移</h2>
+        <p>這次經驗讓我把開案準備具體化。先確認決策窗口、當期交付範圍與驗收條件，再安排在開發前就能核對的畫面或流程。</p>
+        <p>下一個系統案，我提早把可操作的原型帶進需求會議，和客戶逐步核對流程，也把決議和待確認事項記進工作台。</p>
+        <div class="hint"><strong>我現在會留下的紀錄</strong><p>決策人、版本範圍、驗收條件、待確認事項與下一個決策時間。</p></div>
+      </article>
+      <div class="case-pagination">
+        <button type="button" id="case-prev" disabled>上一章</button>
+        <button type="button" id="case-next" class="primary">下一章</button>
+      </div>
+    </div>
+  </div>
 </main>
+<script>
+const chapters = [...document.querySelectorAll('[data-chapter]')];
+const chapterButtons = [...document.querySelectorAll('[data-open]')];
+const previous = document.querySelector('#case-prev');
+const next = document.querySelector('#case-next');
+let chapter = 0;
+function openChapter(index) {
+  chapter = index;
+  chapters.forEach((item, i) => { item.hidden = i !== chapter; });
+  chapterButtons.forEach((item, i) => item.setAttribute('aria-pressed', String(i === chapter)));
+  previous.disabled = chapter === 0;
+  next.textContent = chapter === chapters.length - 1 ? '回到開案' : '下一章';
+  chapters[chapter].querySelector('h2').focus();
+}
+chapterButtons.forEach(button => button.addEventListener('click', () => openChapter(Number(button.dataset.open))));
+previous.addEventListener('click', () => openChapter(chapter - 1));
+next.addEventListener('click', () => openChapter((chapter + 1) % chapters.length));
+const answers = {
+  scope: '先列出已承諾的版本範圍、可交付成果和驗收文件，才能討論哪些項目可以維持原定安排。',
+  impact: '把變更牽涉的畫面、流程與測試點列出來，再評估工期和對原交付的影響。',
+  owner: '找能對交付範圍和新流程拍板的人，將確認日期與當期、下期的決議留下紀錄。',
+};
+const questionButtons = document.querySelectorAll('[data-question]');
+questionButtons.forEach(button => button.addEventListener('click', () => {
+  questionButtons.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+  document.querySelector('#thinking').textContent = answers[button.dataset.question];
+}));
+</script>
 </body>
 </html>
