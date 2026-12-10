@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>規格驅動的 AI 交付驗收｜Justin Hsiao</title>
+  <link rel="stylesheet" href="demo.css">
+  <style>
+    .verify-head{background:radial-gradient(ellipse at top right,#345d4a,transparent 65%),#163c33;color:#fff;border-radius:12px;padding:clamp(21px,5vw,52px);margin-bottom:22px}
+    .verify-head .eyebrow{color:#d5e9b7}.verify-head p{max-width:59ch}
+    .verify-head a{color:#dbefad;font-weight:700}
+    .toolchain{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 30px}
+    .toolchain article{padding:15px;background:#e9f1e4;border-left:3px solid var(--accent)}
+    .toolchain p{margin:0;color:#35564b}
+    .verify-layout{display:grid;grid-template-columns:minmax(145px,.42fr) minmax(0,1.5fr);gap:17px;align-items:start}
+    .verify-nav button{width:100%}.verify-board{margin-bottom:22px}.verify-board p{margin:8px 0 0}
+    .verify-actions{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+    .verify-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+    .verify-stats div{border:1px solid var(--line);border-radius:6px;background:#f4f8ef;padding:10px}
+    .verify-stats dt{font-size:14px;color:var(--muted)}.verify-stats dd{margin:0;font-size:23px;font-weight:750}
+    .verify-main ul{padding-left:1.4em}
+    .verify-main details{border-top:1px solid var(--line);padding:10px 0}
+    .verify-main summary{cursor:pointer;font-weight:700}
+    .verify-main details p{margin:6px 0}
+    .verify-main table button{font-weight:650;text-align:left}
+    .verify-main table tbody th{font-weight:600}
+    .verify-source{font-size:14px;color:var(--muted)}
+    .verify-result{font-weight:750}.verify-result.fail{color:#9b3829}.verify-result.pass{color:#14644a}
+    .verify-output{background:#edf5e8;padding:14px;border-left:3px solid var(--accent);white-space:pre-line}
+    @media(max-width:700px){.verify-layout,.toolchain{grid-template-columns:1fr}.verify-nav{display:flex;gap:6px;overflow:auto}.verify-nav button{white-space:nowrap;width:auto}.verify-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  </style>
+  <script src="verification.js" defer></script>
+</head>
+<body>
+<header><a href="../#projects">Justin Hsiao · 實作作品</a><a href="decision.html">看實際交付決策案例</a></header>
+<main>
+  <section class="verify-head">
+    <p class="eyebrow">交付工作流 · 概念 Demo</p>
+    <h1>規格驅動的 AI 交付驗收</h1>
+    <p>把規格轉成可驗證的條文，讓每一項判定都有證據。工程修正後，用同一批條文再跑一次，確認差異真的消失。</p>
+    <a href="#sandbox">試玩一輪驗收</a>
+  </section>
+  <div class="toolchain">
+    <article><h3>寫規格</h3><p>先把需求、規則和驗收場景對齊，讓每一條都有可追溯的來源。</p></article>
+    <article><h3>看進度</h3><p>以規格為單位追蹤負責人、待釐清事項和最近一次驗收結果。</p></article>
+    <article><h3>做驗收</h3><p>用可重現的步驟留下證據。AI 起草條文和差異說明，由人確認。</p></article>
+  </div>
+  <section id="sandbox" aria-labelledby="sandbox-title">
+    <h2 id="sandbox-title">用會議室預約走一遍</h2>
+    <p class="note">規格、操作結果與證據均為虛構，用來展示流程。這個試玩頁模擬驗收，不會呼叫 AI 或連接其他系統。</p>
+    <div class="panel verify-board">
+      <h3>交付看板</h3>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th scope="col">規格</th><th scope="col">交付階段</th><th scope="col">最新驗收</th></tr></thead>
+          <tbody><tr><td>SPEC-01 · 會議室預約</td><td>已交付測試版</td><td id="board-result" aria-live="polite">待執行</td></tr></tbody>
+        </table>
+      </div>
+      <p class="note">看板顯示最近一次執行的結果，報告仍需人工確認。</p>
+    </div>
+    <div class="verify-layout">
+      <nav class="stack verify-nav" aria-label="驗收工作流">
+        <button type="button" data-check-step="0" aria-pressed="true">標準化條文</button>
+        <button type="button" data-check-step="1" aria-pressed="false">選擇驗證方法</button>
+        <button type="button" data-check-step="2" aria-pressed="false">執行並留證</button>
+        <button type="button" data-check-step="3" aria-pressed="false">判定結果</button>
+        <button type="button" data-check-step="4" aria-pressed="false">找出歸因</button>
+        <button type="button" data-check-step="5" aria-pressed="false">核對報告</button>
+        <button type="button" data-check-step="6" aria-pressed="false">修正後重跑</button>
+      </nav>
+      <div class="panel verify-main">
+        <h3 id="verify-title" tabindex="-1"></h3>
+        <p id="verify-intro"></p>
+        <div id="verify-content"></div>
+        <div id="verify-actions" class="verify-actions"></div>
+        <p id="verify-status" class="note" role="status"></p>
+        <noscript><p>請啟用 JavaScript 操作驗收 Demo。</p></noscript>
+      </div>
+    </div>
+  </section>
+  <p class="note">公開版以通用方法和虛構例子重製，展示的是驗收工作流的設計與原型。</p>
+</main>
+</body>
+</html>
