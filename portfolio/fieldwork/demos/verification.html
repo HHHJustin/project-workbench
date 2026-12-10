@@ -6,28 +6,39 @@
   <title>規格驅動的 AI 交付驗收｜Justin Hsiao</title>
   <link rel="stylesheet" href="demo.css">
   <style>
-    .verify-head{background:radial-gradient(ellipse at top right,#345d4a,transparent 65%),#163c33;color:#fff;border-radius:12px;padding:clamp(21px,5vw,52px);margin-bottom:22px}
-    .verify-head .eyebrow{color:#d5e9b7}.verify-head p{max-width:59ch}
-    .verify-head a{color:#dbefad;font-weight:700}
-    .toolchain{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 30px}
-    .toolchain article{padding:15px;background:#e9f1e4;border-left:3px solid var(--accent)}
+    :root{--accent:#08755c;--canvas:#f1f4f5}
+    .verify-head{background:radial-gradient(ellipse at 83% 0%,#214c50,transparent 60%),#102b34;color:#fff;border-radius:14px;padding:clamp(22px,4vw,46px);margin-bottom:16px}
+    .verify-head .eyebrow{color:#bbe8d4}.verify-head p{max-width:54ch}
+    .verify-head a{display:inline-block;color:#0e362a;background:#d9f2bf;border-radius:5px;padding:8px 12px;text-decoration:none;font-weight:750}
+    .section-tabs{display:flex;flex-wrap:wrap;gap:6px 17px;margin:0 0 20px;padding:12px;border-bottom:1px solid var(--line)}
+    .section-tabs a{text-decoration:none}.section-tabs a:hover{text-decoration:underline}
+    main section[id]{scroll-margin-top:16px}
+    .toolchain{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:24px 0}
+    .toolchain article{padding:15px;background:#eaf3eb;border-left:3px solid var(--accent)}
     .toolchain p{margin:0;color:#35564b}
-    .verify-layout{display:grid;grid-template-columns:minmax(145px,.42fr) minmax(0,1.5fr);gap:17px;align-items:start}
-    .verify-nav button{width:100%}.verify-board{margin-bottom:22px}.verify-board p{margin:8px 0 0}
-    .verify-actions{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+    .verify-layout{display:grid;grid-template-columns:minmax(146px,.37fr) minmax(0,1.5fr);gap:16px;align-items:start}
+    .verify-nav button{width:100%}.verify-board{margin-bottom:25px}.verify-board p{margin:8px 0 0}
+    .dashboard-head{display:flex;justify-content:space-between;gap:16px;align-items:flex-start}.dashboard-head .eyebrow{white-space:nowrap}
+    .board-state{display:inline-block;background:#e8f3ed;padding:2px 8px;border-radius:4px;font-weight:650;color:#135a45;white-space:nowrap}
+    .board-action{padding:0;background:none;border:0;color:var(--accent);font-weight:730;text-decoration:underline;text-underline-offset:3px}
+    .verify-actions,.play-controls{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+    .play-controls{align-items:center}.play-controls span{font-size:14px;color:#46645f;margin-left:auto}
     .verify-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
     .verify-stats div{border:1px solid var(--line);border-radius:6px;background:#f4f8ef;padding:10px}
-    .verify-stats dt{font-size:14px;color:var(--muted)}.verify-stats dd{margin:0;font-size:23px;font-weight:750}
-    .verify-main ul{padding-left:1.4em}
+    .verify-stats dt{font-size:14px;color:var(--muted)}.verify-stats dd{margin:0;font-size:clamp(17px,2vw,22px);font-weight:750}
     .verify-main details{border-top:1px solid var(--line);padding:10px 0}
-    .verify-main summary{cursor:pointer;font-weight:700}
-    .verify-main details p{margin:6px 0}
-    .verify-main table button{font-weight:650;text-align:left}
-    .verify-main table tbody th{font-weight:600}
-    .verify-source{font-size:14px;color:var(--muted)}
-    .verify-result{font-weight:750}.verify-result.fail{color:#9b3829}.verify-result.pass{color:#14644a}
+    .verify-main summary{cursor:pointer;font-weight:700}.verify-main details p{margin:6px 0}
     .verify-output{background:#edf5e8;padding:14px;border-left:3px solid var(--accent);white-space:pre-line}
-    @media(max-width:700px){.verify-layout,.toolchain{grid-template-columns:1fr}.verify-nav{display:flex;gap:6px;overflow:auto}.verify-nav button{white-space:nowrap;width:auto}.verify-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    .stage-shell{padding:0;overflow:hidden}.stage-caption{padding:10px 18px;margin:0;background:#183942;color:#e6f6f0;font-weight:680}
+    .stage-body{padding:clamp(14px,3vw,27px)}
+    .booking-demo{margin:12px 0 18px;border:1px solid #b9cfd0;border-radius:8px;overflow:hidden;background:#f7faf9}
+    .booking-bar{display:flex;align-items:baseline;justify-content:space-between;gap:8px;background:#e1efec;padding:10px 13px}
+    .booking-bar small{color:#3b675f}.booking-main{padding:12px}
+    .booking-main .primary{margin:8px 0}.booking-main ul{margin:4px 0;padding-left:18px}
+    .booking-state{padding:8px 10px;background:#edf2ef;border-left:3px solid #62857a;margin:3px 0 12px}
+    .booking-state[data-result="allowed"]{background:#fbece5;border-color:#a9492f}.booking-state[data-result="blocked"]{background:#e5f3e9;border-color:#1b795a}
+    .workflow-notes{margin-top:24px}
+    @media(max-width:700px){.verify-layout,.toolchain{grid-template-columns:1fr}.verify-nav{display:flex;gap:6px;overflow:auto}.verify-nav button{white-space:nowrap;width:auto}.verify-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.play-controls span{width:100%;margin:0}}
   </style>
   <script src="verification.js" defer></script>
 </head>
@@ -35,28 +46,40 @@
 <header><a href="../#projects">Justin Hsiao · 實作作品</a><a href="decision.html">看實際交付決策案例</a></header>
 <main>
   <section class="verify-head">
-    <p class="eyebrow">交付工作流 · 概念 Demo</p>
+    <p class="eyebrow">公開互動版 · 虛構測試資料</p>
     <h1>規格驅動的 AI 交付驗收</h1>
     <p>把規格轉成可驗證的條文，讓每一項判定都有證據。工程修正後，用同一批條文再跑一次，確認差異真的消失。</p>
     <a href="#sandbox">試玩一輪驗收</a>
   </section>
-  <div class="toolchain">
-    <article><h3>寫規格</h3><p>先把需求、規則和驗收場景對齊，讓每一條都有可追溯的來源。</p></article>
-    <article><h3>看進度</h3><p>以規格為單位追蹤負責人、待釐清事項和最近一次驗收結果。</p></article>
-    <article><h3>做驗收</h3><p>用可重現的步驟留下證據。AI 起草條文和差異說明，由人確認。</p></article>
-  </div>
+  <nav class="section-tabs" aria-label="頁內導覽">
+    <a href="#board">進度看板</a>
+    <a href="#sandbox">範例播放與操作</a>
+    <a href="#workflow">工具分工</a>
+  </nav>
+  <section id="board" class="panel verify-board" aria-labelledby="board-title">
+    <div class="dashboard-head">
+      <div><h2 id="board-title">規格進度看板</h2><p>以規格為單位看下一步、待釐清事項與最近一次驗收。</p></div>
+      <span class="eyebrow">會議室預約系統</span>
+    </div>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th scope="col">規格</th><th scope="col">交付階段</th><th scope="col">下一步</th><th scope="col">負責角色</th><th scope="col">待釐清</th><th scope="col">最新驗收</th></tr></thead>
+        <tbody>
+          <tr><td>SPEC-01 · 預約與時段</td><td><span class="board-state">測試版已交付</span></td><td><button type="button" id="board-open" class="board-action">開啟驗收場景</button></td><td>PM／工程</td><td>1</td><td id="board-result" aria-live="polite">待執行</td></tr>
+          <tr><td>SPEC-02 · 通知</td><td><span class="board-state">等待測試環境</span></td><td>準備測試收件人</td><td>工程</td><td>0</td><td>測不到</td></tr>
+          <tr><td>SPEC-03 · 據點規則</td><td><span class="board-state">需求釐清中</span></td><td>確認適用範圍</td><td>需求權責人</td><td>1</td><td>未定案</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
   <section id="sandbox" aria-labelledby="sandbox-title">
     <h2 id="sandbox-title">用會議室預約走一遍</h2>
-    <p class="note">規格、操作結果與證據均為虛構，用來展示流程。這個試玩頁模擬驗收，不會呼叫 AI 或連接其他系統。</p>
-    <div class="panel verify-board">
-      <h3>交付看板</h3>
-      <div class="table-scroll">
-        <table>
-          <thead><tr><th scope="col">規格</th><th scope="col">交付階段</th><th scope="col">最新驗收</th></tr></thead>
-          <tbody><tr><td>SPEC-01 · 會議室預約</td><td>已交付測試版</td><td id="board-result" aria-live="polite">待執行</td></tr></tbody>
-        </table>
-      </div>
-      <p class="note">看板顯示最近一次執行的結果，報告仍需人工確認。</p>
+    <p class="note">這個公開版用虛構規格與瀏覽器內的預約原型，重現驗收畫面和角色分工。可播放範例，也可以自己操作並檢查結果。</p>
+    <div class="play-controls">
+      <button type="button" id="verify-play" class="primary">播放範例</button>
+      <button type="button" id="verify-prev">上一步</button>
+      <button type="button" id="verify-next">下一步</button>
+      <span id="verify-scenes" aria-live="off"></span>
     </div>
     <div class="verify-layout">
       <nav class="stack verify-nav" aria-label="驗收工作流">
@@ -68,17 +91,28 @@
         <button type="button" data-check-step="5" aria-pressed="false">核對報告</button>
         <button type="button" data-check-step="6" aria-pressed="false">修正後重跑</button>
       </nav>
-      <div class="panel verify-main">
+      <div class="panel verify-main stage-shell">
+        <p class="stage-caption" id="verify-role"></p>
+        <div class="stage-body">
         <h3 id="verify-title" tabindex="-1"></h3>
         <p id="verify-intro"></p>
         <div id="verify-content"></div>
         <div id="verify-actions" class="verify-actions"></div>
         <p id="verify-status" class="note" role="status"></p>
         <noscript><p>請啟用 JavaScript 操作驗收 Demo。</p></noscript>
+        </div>
       </div>
     </div>
   </section>
-  <p class="note">公開版以通用方法和虛構例子重製，展示的是驗收工作流的設計與原型。</p>
+  <section id="workflow" class="workflow-notes" aria-labelledby="workflow-title">
+    <h2 id="workflow-title">規格、看板與驗收怎麼接起來</h2>
+    <div class="toolchain">
+      <article><h3>寫規格</h3><p>用需求和驗收場景建立可追溯的條文。PM 先確認範圍和判斷依據。</p></article>
+      <article><h3>看進度</h3><p>把每份規格的待釐清事項、下一步和最新驗收結果放回看板。</p></article>
+      <article><h3>做驗收</h3><p>讓固定步驟留下可重現的證據，AI 起草差異說明，由人確認報告後才交給工程。</p></article>
+    </div>
+    <p class="note">範例播放會示意兩次人工確認。公開版在瀏覽器內執行預約邏輯與比對，不連接外部 AI 或正式系統。</p>
+  </section>
 </main>
 </body>
 </html>
