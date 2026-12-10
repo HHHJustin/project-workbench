@@ -52,29 +52,48 @@
   .project-grid { grid-template-columns: 1fr; }
   .featured { padding-top: 4px; }
 }
+
+.project-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.concept-flow, .career-map ol { display: grid; gap: 16px; padding: 0; }
+.concept-flow { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.concept-flow h3, .career-map h3 { font-size: 22px; }
+.career { margin: 46px 0; }
+.career .title p { max-width: 65ch; }
+.career-map { margin: 15px 0 0; }
+.career-map figcaption { display: block; padding: 0; border: 0; font-size: 15px; color: #47615d; }
+.career-map ol { grid-template-columns: repeat(4, minmax(0, 1fr)); list-style: none; }
+.career-map li { border-top: 3px solid var(--teal); background: #e7f1e5; padding: 16px; }
+.career-map li span { display: block; margin-bottom: 6px; color: var(--teal); font-size: 14px; font-weight: 700; }
+.career-map li p { font-size: 16px; }
+.career-map a { font-weight: 700; color: var(--teal); }
+@media (max-width: 900px) {
+  .project-grid, .career-map ol { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 540px) {
+  .project-grid, .concept-flow, .career-map ol { grid-template-columns: 1fr; }
+}
 </style></head><body>
-<header><a class="brand" href="#top"><b>J.</b> Justin Hsiao</a><nav aria-label="主要導覽"><a href="#projects">實作作品</a><a href="#work">交付案例</a><a href="#quest">教材試玩</a><a href="#about">關於我</a></nav></header>
-<main id="top"><section class="hero"><div class="intro"><small>Justin Hsiao · Forward Deployed Engineer</small><h1>從需求到交付，<br><em>我實際做了什麼。</em></h1><p>我是 Justin，有前後端開發和專案管理背景。我用可操作的原型和客戶談需求，也接手寫程式、部署，把系統交到實際使用的人手上。</p><div class="hero-actions"><a class="primary" href="#projects">看實作作品</a><a class="textlink" href="#work">看交付案例</a></div></div><figure class="heroart"><div class="scene"><i class="actor" aria-hidden="true"></i></div><figcaption><span>《專案冒險》</span><a href="https://hhhjustin.github.io/project-adventure/" target="_blank" rel="noopener">進入原型試玩 ↗</a></figcaption></figure></section>
+<header><a class="brand" href="#top"><b>J.</b> Justin Hsiao</a><nav aria-label="主要導覽"><a href="#projects">實作作品</a><a href="#work">案例概念</a><a href="#quest">教材設計</a><a href="#about">從思想到實作</a></nav></header>
+<main id="top"><section class="hero"><div class="intro"><small>Justin Hsiao · Forward Deployed Engineer</small><h1>從需求到交付，<br><em>我實際做了什麼。</em></h1><p>我是 Justin Hsiao。我把一路累積的前後端工程、專案管理和 AI 實作帶進 FDE 工作，用原型對焦需求，接著把系統做出來、部署並交接。</p><div class="hero-actions"><a class="primary" href="#projects">看實作作品</a><a class="textlink" href="#work">看交付案例</a></div></div><figure class="heroart"><div class="scene"><i class="actor" aria-hidden="true"></i></div><figcaption><span>《專案冒險》</span><a href="https://hhhjustin.github.io/project-adventure/" target="_blank" rel="noopener">進入原型試玩 ↗</a></figcaption></figure></section>
 <section id="projects" class="featured">
   <h2>實作作品</h2>
   <div class="project-grid">
     <article>
-      <div class="project-visual visual-pmo" aria-hidden="true"><span>需求送審</span><span>補件</span><span>主管追蹤</span></div>
+      <div class="project-visual visual-pmo" aria-hidden="true"><span>收到需求</span><span>審核</span><span>分流</span></div>
       <div class="project-copy">
-        <p class="tag">客戶專案 · 已部署並交接</p>
-        <h3>需求審核工作台與主管儀表板</h3>
-        <p>和客戶釐清誰負責審核、主管要追蹤什麼，完成兩套工具、部署和維護交接。</p>
-        <a class="project-link" href="#pmo">切換審核與主管視角</a>
+        <p class="tag">互動 Demo · 虛構資料</p>
+        <h3>需求 Intake 工作台</h3>
+        <p>讀取需求和初判建議，補問關鍵資訊，決定交由誰承接。</p>
+        <a class="project-link" href="demos/intake.html" target="_blank" rel="noopener">開啟 Intake Demo</a>
       </div>
     </article>
     <article>
-      <div class="project-visual visual-workbench" aria-hidden="true"><span>專案階段</span><span>待確認</span><span>會議決策</span></div>
+      <div class="project-visual visual-workbench" aria-hidden="true"><span>案件追蹤</span><span>主管呈報</span><span>會議燈號</span></div>
       <div class="project-copy">
-        <p class="tag">工作台可體驗 · LINE 整合開發中</p>
-        <h3>專案工作台</h3>
-        <p>把待跟進事項、決策和進度放在一處，再設計 LINE 查詢與提醒的接法。</p>
-        <a class="project-link" href="https://hhhjustin.github.io/project-workbench/" target="_blank" rel="noopener">開啟工作台 Demo</a>
-        <a class="project-details" href="#workbench">看 LINE 整合設計</a>
+        <p class="tag">互動 Demo · 虛構資料</p>
+        <h3>PMO 專案儀表板</h3>
+        <p>從不同角色看同一批案件，找出卡關的專案和待決策事項。</p>
+        <a class="project-link" href="demos/pmo.html" target="_blank" rel="noopener">開啟 PMO Demo</a>
       </div>
     </article>
     <article>
@@ -82,26 +101,56 @@
       <div class="project-copy">
         <p class="tag">學習 RPG · 訪客版已上線</p>
         <h3>交付者之路</h3>
-        <p>操控勇者走進不同地標，在藍圖城把一個請假需求做成可驗收的規格。</p>
+        <p>操控勇者探索地標，在藍圖城把一個請假需求做成可驗收的規格。</p>
         <a class="project-link" href="https://delivery-quest-rpg.cuteshrew2.chatgpt.site/" target="_blank" rel="noopener">進入 RPG 試玩</a>
-        <a class="project-details" href="#quest">看教材與評閱設計</a>
       </div>
     </article>
     <article>
-      <div class="project-visual visual-split" aria-hidden="true"><span>先墊 700 元</span><span>收回 200 元</span></div>
+      <div class="project-visual visual-workbench" aria-hidden="true"><span>階段</span><span>待確認</span><span>會議決策</span></div>
       <div class="project-copy">
-        <p class="tag">LINE Bot · 本機原型</p>
+        <p class="tag">工作台可體驗 · LINE 整合開發中</p>
+        <h3>專案工作台</h3>
+        <p>把待跟進事項、決策和進度放在一處，再設計 LINE 查詢與提醒的接法。</p>
+        <a class="project-link" href="https://hhhjustin.github.io/project-workbench/" target="_blank" rel="noopener">開啟工作台 Demo</a>
+      </div>
+    </article>
+    <article>
+      <div class="project-visual visual-split" aria-hidden="true"><span>群組記帳</span><span>確認結清</span></div>
+      <div class="project-copy">
+        <p class="tag">網頁 Demo · Bot 為本機原型</p>
         <h3>LINE 分帳小幫手</h3>
-        <p>從群組記帳、查帳到結清。有人補記新帳時，提醒大家按最新金額重新確認。</p>
-        <a class="project-link" href="#split-demo">試算一筆分帳</a>
+        <p>算出各自應付多少，再試一次有人補記新帳時的結清流程。</p>
+        <a class="project-link" href="demos/split.html" target="_blank" rel="noopener">開啟分帳 Demo</a>
+      </div>
+    </article>
+    <article>
+      <div class="project-visual visual-split" aria-hidden="true"><span>交付範圍</span><span>版本決策</span></div>
+      <div class="project-copy">
+        <p class="tag">互動案例 · 情境改編</p>
+        <h3>送審前遇到需求變更</h3>
+        <p>選一個你會先問的問題，再看我如何拆分版本，讓驗收與變更都有明確去處。</p>
+        <a class="project-link" href="demos/decision.html" target="_blank" rel="noopener">試玩交付決策</a>
       </div>
     </article>
   </div>
 </section>
-<section id="work"><div class="title"><small>Field work</small><h2>從接手到交付</h2></div><article class="case" id="pmo"><div><span class="tag">客戶專案 · 已部署並交接</span><h3>讓一筆需求，<br>走到主管的桌上。</h3><p>接手連鎖餐飲客戶既有的 PMO 工具時，我先和窗口釐清需求審核邏輯，以及主管平常怎麼看進度。接著完成需求審核工作台和主管儀表板，部署到客戶既有設備。</p><p>交接時，我把操作文件、AI Skill 和教學一起交給客戶，讓維護工作能由對方接手。</p></div><div class="mini"><small>互動示意 · 虛構資料</small><h4>門市設備報修需求</h4><div class="switch" aria-label="選擇示意視角"><button data-role="staff" aria-pressed="true">審核人員</button><button data-role="lead" aria-pressed="false">主管</button></div><div id="perspective" aria-live="polite"><b>這筆需求的資料齊了嗎？</b><p>門市已填寫異常情形，仍缺設備型號。下一步是請窗口補件。</p></div></div></article>
-<article class="decision"><div><small>Decision room · 情境改編</small><h3>送審前，客戶想改流程。</h3><p>試著坐在我的位置，選一個想先釐清的問題。</p></div><div class="choices"><button data-choice="scope">這次送審一定要包含哪些功能？</button><button data-choice="impact">如果現在改，會影響哪些使用者？</button><p id="decision-answer" aria-live="polite"></p></div></article></section>
-<section id="lab"><div class="title"><small>Build notes</small><h2>工作台與分帳原型</h2></div><div class="labs"><article id="workbench"><span class="tag">工作台原型可體驗 · LINE 整合開發中</span><h3>出門後，還能查到今天該追哪一件事嗎？</h3><p>我先做了一個人就能使用的專案工作台，把階段、待確認事項和會議決策放在一起。接著設計 LINE 查詢與提醒，讓手機上的進度能和工作台對得起來。</p><details><summary>看一個整合取捨</summary><p>舊工作台和進度小幫手都留有任務紀錄。整合規格要求先辨識重複與衝突，再確認採用哪一筆。可以用同一筆虛構任務分別從兩個入口查詢，驗證狀態一致。</p></details><a class="textlink" target="_blank" rel="noopener" href="https://hhhjustin.github.io/project-workbench/">操作公開工作台 ↗</a></article>
-<article class="split" id="split-demo"><span class="tag">LINE 分帳小幫手 · 本機原型</span><h3>這餐吃了 1,000 元，誰還要付誰？</h3><p>兩人平均分攤，每人應付 500 元。調整你先墊的金額，看看結清建議怎麼變。</p><label for="paid">我先付了 <output id="paid-out" for="paid">700 元</output></label><input id="paid" type="range" min="0" max="1000" value="700" step="10"><div class="receipt" id="settle" aria-live="polite">對方應轉給我 200 元</div><p class="note">網頁互動示意。Bot 已有本機模擬器；實際 LINE 群組測試及部署待完成。</p><details><summary>結清前，有人又補記一筆呢？</summary><p>分帳小幫手會要求重新查帳，讓大家依最新金額確認結清。</p></details></article></div>
+<section id="work" class="case-concepts">
+  <div class="title"><h2>案件怎麼從提出走到交付？</h2></div>
+  <div class="concept-flow">
+    <article>
+      <h3>先釐清，再承接</h3>
+      <p>Intake 把來源資料、初判及審核結果放在一起。我把「還需要問什麼」和「交由誰處理」設計成審核時就能確認的動作。</p>
+    </article>
+    <article>
+      <h3>讓不同角色看見下一步</h3>
+      <p>追蹤者要找案件負責人，主管要看卡關和待決策事項，會議要能更新風險燈號。三個視圖共享案件資訊，各自留下需要的脈絡。</p>
+    </article>
+    <article>
+      <h3>把維護一起交付</h3>
+      <p>我把部署、操作指南和 AI Skill 一起納入交接，讓接手的人知道工具怎麼操作，也知道出現例外時從哪裡檢查。</p>
+    </article>
+  </div>
+  <p class="note">公開 Demo 以虛構的跨部門協作情境重組。Intake 分流後的案件會在同一瀏覽器的 PMO Demo 出現。</p>
 </section>
 <section id="quest" class="quest-section">
   <div class="title">
@@ -145,33 +194,19 @@
   </details>
 </section>
 
-<section id="about" class="about"><small>About Justin</small><h2>從思想到實作</h2><p>我從前後端工程走進軟體接案的專案管理，2026 年 11 月開始兼任 FDE。我喜歡把學到的方法帶回工作裡試：把遊戲的過關條件變成專案階段，把會議裡各說各話的流程畫成可以點的原型。做過一次，才知道下一個問題該怎麼問。</p><a class="textlink" href="https://hhhjustin.github.io/project-workbench/portfolio/" target="_blank" rel="noopener">看原本的作品與實作筆記 ↗</a></section></main><footer>Justin Hsiao <span>專案現場 · 面試作品集</span></footer><script>const views = {
-  staff: ['這筆需求的資料齊了嗎？', '門市已填寫異常情形，仍缺設備型號。下一步是請窗口補件。'],
-  lead: ['這筆需求為什麼停在這裡？', '目前狀態為待補件，下一位處理人是門市窗口。主管可以據此決定是否需要介入。']
-};
-const perspective = document.querySelector('#perspective');
-document.querySelectorAll('[data-role]').forEach(button => button.addEventListener('click', () => {
-  document.querySelectorAll('[data-role]').forEach(item => item.setAttribute('aria-pressed', String(item === button)));
-  const [title, description] = views[button.dataset.role];
-  perspective.querySelector('b').textContent = title;
-  perspective.querySelector('p').textContent = description;
-}));
-const responses = {
-  scope: '先問交付範圍，可以找出這次必須驗收的部分。當時我協調拆成兩版：0.5 完成階段驗收、送審，新的流程調整進入 1.0。',
-  impact: '先問影響，可以讓大家把新流程和原本承諾的範圍放在一起討論。當時我協調將變更排入 1.0，讓 0.5 先走完驗收與送審。到下一個租賃案，我提早用原型和客戶核對流程。'
-};
-document.querySelectorAll('[data-choice]').forEach(button => button.addEventListener('click', () => {
-  document.querySelectorAll('[data-choice]').forEach(item => item.setAttribute('aria-pressed', String(item === button)));
-  document.querySelector('#decision-answer').textContent = responses[button.dataset.choice];
-}));
-function settlement(amount) {
-  const balance = amount - 500;
-  if (balance === 0) return '兩人剛好各付一半，已經平帳';
-  return (balance > 0 ? '對方應轉給我 ' : '我應轉給對方 ') + Math.abs(balance) + ' 元';
-}
-const paid = document.querySelector('#paid');
-paid.addEventListener('input', () => {
-  document.querySelector('#paid-out').textContent = paid.value + ' 元';
-  document.querySelector('#settle').textContent = settlement(Number(paid.value));
-});
-</script></body></html>
+<section id="about" class="career">
+  <div class="title">
+    <h2>從思想到實作</h2>
+    <p>前後端讓我能自己把工具做出來，專案管理讓我能和團隊釐清範圍、做取捨並完成交接。這些能力來自不同階段的累積，現在匯合成一套從需求走到交付的工作方式。</p>
+  </div>
+  <figure class="career-map">
+    <figcaption>以《交付者之路》的職涯圖鑑為基礎，對照我在作品中如何運用這些能力。</figcaption>
+    <ol>
+      <li><span>商業與產品 · UX 研究</span><h3>弄清楚問題</h3><p>從訪談找出原本的流程、誰會受影響，以及現在還缺哪些資訊。</p><a href="demos/intake.html" target="_blank" rel="noopener">看需求 Intake</a></li>
+      <li><span>決策 · 系統分析</span><h3>把需求寫清楚</h3><p>把角色、例外和驗收條件定清楚。遇到變更時，先確認影響再決定交付範圍。</p><a href="demos/decision.html" target="_blank" rel="noopener">看版本決策</a></li>
+      <li><span>系統設計 · AI 協作</span><h3>把方案做出來</h3><p>用前後端實作和 AI 把流程做成可操作原型，用具體情境和團隊驗證。</p><a href="https://hhhjustin.github.io/project-workbench/" target="_blank" rel="noopener">看專案工作台</a></li>
+      <li><span>QA 與交付 · 產品營運</span><h3>驗證、部署與交接</h3><p>確認使用者能完成工作，再把操作、維運和後續追蹤方式一起交付。</p><a href="demos/pmo.html" target="_blank" rel="noopener">看 PMO 儀表板</a></li>
+    </ol>
+  </figure>
+</section>
+</main><footer>Justin Hsiao <span>專案現場 · 作品集</span></footer></body></html>

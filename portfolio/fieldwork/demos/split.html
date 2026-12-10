@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>LINE 分帳小幫手｜Justin Hsiao</title>
+  <link rel="stylesheet" href="demo.css">
+  <script src="demos.js" defer></script>
+</head>
+<body data-demo="split">
+<header><a href="../#projects">Justin Hsiao · 實作作品</a></header>
+<main>
+  <div class="intro"><span>互動 Demo · 虛構資料</span><h1>LINE 分帳小幫手</h1><p>兩人平均分攤晚餐，先確認誰該轉帳給誰，再試試有人補記一筆帳時，結清流程會怎麼變。</p></div>
+
+<section class="panel exercise" aria-labelledby="split-title">
+  <h2 id="split-title">晚餐與追加費用</h2>
+  <p id="bill-total">目前總額 1,000 元，每人應付 500 元。</p>
+  <label for="demo-paid">我先墊 <output id="demo-paid-out" for="demo-paid">700 元</output></label>
+  <input id="demo-paid" type="range" min="0" max="1000" step="10" value="700">
+  <div class="switch"><button type="button" class="primary" id="check-bill">查帳</button><button type="button" id="add-bill">補記飲料 200 元</button><button type="button" id="settle-bill" disabled>確認結清</button><button type="button" id="reset-bill">重來</button></div>
+  <p class="hint" id="bill-result" role="status">按「查帳」計算轉帳建議。</p>
+</section>
+  <noscript><p>請啟用 JavaScript 操作這個 Demo。</p></noscript>
+</main>
+</body>
+</html>

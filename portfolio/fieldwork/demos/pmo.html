@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>PMO 專案儀表板｜Justin Hsiao</title>
+  <link rel="stylesheet" href="demo.css">
+  <script src="demos.js" defer></script>
+</head>
+<body data-demo="pmo">
+<header><a href="../#projects">Justin Hsiao · 實作作品</a><a href="intake.html">開啟 Intake Demo</a></header>
+<main>
+  <div class="intro"><span>互動 Demo · 虛構資料</span><h1>PMO 專案儀表板</h1><p>在同一批案件上切換追蹤、主管呈報與會議視角。先找出卡關事項，再決定下一次會議要談什麼。</p></div>
+
+<section class="panel" aria-labelledby="pmo-view">
+  <div class="switch" id="pmo-switch" aria-label="切換儀表板視角">
+    <button type="button" data-view="tracking" aria-pressed="true">案件追蹤</button>
+    <button type="button" data-view="management" aria-pressed="false">主管呈報</button>
+    <button type="button" data-view="meeting" aria-pressed="false">會議燈號</button>
+  </div>
+  <h2 id="pmo-view">案件追蹤</h2>
+  <p id="pmo-hint"></p>
+  <dl class="metrics">
+    <div><dt>符合篩選</dt><dd id="metric-all">0</dd></div>
+    <div><dt>需要介入</dt><dd id="metric-risk">0</dd></div>
+    <div><dt>已完成</dt><dd id="metric-done">0</dd></div>
+  </dl>
+  <div class="form-grid">
+    <label for="project-search">搜尋案件<input id="project-search" type="search" placeholder="案件名稱、編號或小組"></label>
+    <label for="project-team">小組<select id="project-team"><option value="">全部小組</option><option>平台組</option><option>資料組</option><option>營運系統組</option></select></label>
+  </div>
+  <div class="table-scroll">
+    <table><thead><tr><th scope="col">案件</th><th scope="col">承接小組</th><th scope="col">進度</th><th scope="col">會議燈號</th></tr></thead><tbody id="project-rows"></tbody></table>
+  </div>
+  <p id="project-empty" hidden>沒有符合條件的案件。</p>
+</section>
+<section class="panel project-detail" aria-labelledby="project-title">
+  <h2 id="project-title">案件明細</h2>
+  <p id="project-detail"></p>
+  <form id="signal-form" hidden>
+    <label for="signal">會議燈號</label>
+    <select id="signal"><option value="normal">正常</option><option value="watch">需關注</option><option value="risk">需要介入</option><option value="pending">待評估</option></select>
+    <button class="primary" type="submit">更新燈號</button>
+  </form>
+  <p id="pmo-feedback" role="status"></p>
+</section>
+<p class="note">此頁使用虛構專案。你可以先在 Intake Demo 分流需求，再回到這裡查看承接結果。</p>
+  <noscript><p>請啟用 JavaScript 操作這個 Demo。</p></noscript>
+</main>
+</body>
+</html>

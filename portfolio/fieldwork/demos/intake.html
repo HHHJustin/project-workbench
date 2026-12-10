@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>需求 Intake 工作台｜Justin Hsiao</title>
+  <link rel="stylesheet" href="demo.css">
+  <script src="demos.js" defer></script>
+</head>
+<body data-demo="intake">
+<header><a href="../#projects">Justin Hsiao · 實作作品</a><a href="pmo.html">開啟 PMO Demo</a></header>
+<main>
+  <div class="intro"><span>互動 Demo · 虛構資料</span><h1>需求 Intake 工作台</h1><p>扮演跨部門的需求審核人。讀取需求，確認初判，再決定交由哪一組承接，或請需求方補件。</p></div>
+
+<div class="workspace">
+  <aside class="panel"><h2>需求收件匣</h2><div id="inbox" class="stack"></div></aside>
+  <section class="panel" aria-labelledby="request-title">
+    <p id="request-meta" class="eyebrow"></p>
+    <h2 id="request-title"></h2>
+    <p id="request-source" class="source"></p>
+    <div class="hint"><strong>AI 初判示例</strong><p id="request-suggestion"></p></div>
+    <form id="intake-form">
+      <h3>審核與分流</h3>
+      <div class="form-grid">
+        <label for="outcome">審核結果
+          <select id="outcome"><option value="route">分流給承接小組</option><option value="clarify">請需求方補件</option></select>
+        </label>
+        <label id="team-field" for="team">承接小組
+          <select id="team"><option>平台組</option><option>資料組</option><option>營運系統組</option></select>
+        </label>
+      </div>
+      <label for="review-note">審核備註</label>
+      <textarea id="review-note" rows="3" maxlength="300" placeholder="補件時請寫下需要確認的資訊"></textarea>
+      <button class="primary" type="submit">保存審核結果</button>
+    </form>
+    <p id="intake-feedback" role="status"></p>
+    <a id="handoff" href="pmo.html" hidden>前往 PMO 儀表板查看案件</a>
+  </section>
+</div>
+<p class="note">AI 初判使用固定範例。審核紀錄只留在本瀏覽器，分流案件會帶到 PMO Demo。</p>
+  <noscript><p>請啟用 JavaScript 操作這個 Demo。</p></noscript>
+</main>
+</body>
+</html>
