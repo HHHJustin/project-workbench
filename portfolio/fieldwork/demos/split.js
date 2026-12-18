@@ -55,6 +55,7 @@ function date(label) {
 
 function say(sender, text) {
   const row = document.createElement('div');
+  row.dataset.sender=sender===bot?'bot':sender;
   row.className = 'message' + (sender === members[0] ? ' mine' : '');
   const name = document.createElement('small');
   name.textContent = sender;
@@ -66,6 +67,10 @@ function say(sender, text) {
 }
 
 function ready(stage, options) {
+  document.getElementById('amount').textContent='NT$ '+monthTotals(ledger).total.toLocaleString('zh-TW');
+  document.getElementById('entries').textContent=ledger.length;
+  document.getElementById('balance').textContent=ledger.length===0?'尚未記帳':ledger.every(row=>row.closed)?'已結清':quoteSize!==null&&quoteSize!==ledger.length?'待重算':'未結清';
+  document.getElementById('chapter').textContent='0'+(stage+1)+' / 05　'+steps[stage].querySelector('strong').textContent;
   const keepFocus = actions.contains(document.activeElement);
   for (const [index, step] of steps.entries()) {
     if (index === stage) step.setAttribute('aria-current', 'step');
@@ -89,7 +94,11 @@ function start() {
   log.replaceChildren();
   date('12/01 · 月初');
   say(members[0], '這個月聚餐和共同支出都記在這裡，月底一起結清。');
-  ready(0, [['三位成員加入', join]]);
+  ready(0, [['三位成員加入', join],['直接體驗月底補登',()=>{
+    log.replaceChildren();ledger=expenses.slice(0,3).map(item=>({...item,closed:false}));
+    say(bot,'已帶入月初晚餐、活動交通及聚會採買三筆範例。');
+    firstQuote();
+  }]]);
 }
 
 function join() {

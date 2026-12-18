@@ -63,10 +63,14 @@ function startIntake() {
     byId('team-field').hidden = !routed;
     team.disabled = !routed;
     notes.required = !routed;
+    byId('note-label').textContent=routed?'審核備註（選填）':'請補充的資訊（必填）';
+    form.querySelector('[type=submit]').textContent=routed?'確認分流至 PMO →':'確認退回補件';
+    notes.placeholder=routed?'記下承接小組還需要確認的事':'請寫下缺少的資訊，或帶入建議追問';
   }
 
   function render() {
     const { reviews } = readState();
+    byId('pending').textContent = sampleRequests.filter(r=>!reviews[r.id]).length+' 待審核';
     const inbox = byId('inbox');
     inbox.replaceChildren();
     for (const item of sampleRequests) {
@@ -95,10 +99,25 @@ function startIntake() {
     outcome.value = review?.outcome ?? 'route';
     team.value = review?.team ?? request.team;
     notes.value = review?.note ?? '';
+    byId('handoff').href='pmo.html#'+request.id;
     byId('handoff').hidden = review?.outcome !== 'route';
     updateOutcome();
   }
 
+  const questions = {
+    'REQ-101':'可以跨據點借用及歸還嗎？超過歸還期限時，要通知誰？',
+    'REQ-102':'實體與線上課程分別怎麼驗證身分？簽到資料由誰維護？',
+    'REQ-103':'月報應記錄事件當下的部門，還是匯出時所屬的部門？'
+  };
+  byId('example').onclick=()=>{
+    const q=questions[request.id];
+    if(!notes.value.includes(q)){
+      const next=[notes.value.trim(),q].filter(Boolean).join('\n');
+      if(next.length>notes.maxLength){feedback.textContent='備註空間不足，請先縮短文字。';return}
+      notes.value=next;
+    }
+    notes.focus();
+  };
   outcome.addEventListener('change', updateOutcome);
   form.addEventListener('submit', event => {
     event.preventDefault();
@@ -124,7 +143,7 @@ function startIntake() {
 
 function startPmo() {
   let view = 'tracking';
-  let selected = '';
+  let selected = location.hash.slice(1);
   const search = byId('project-search');
   const filterTeam = byId('project-team');
   const rows = byId('project-rows');
@@ -159,7 +178,9 @@ function startPmo() {
       const row = rows.insertRow();
       const link = document.createElement('button');
       link.type = 'button';
-      link.textContent = item.id + ' ' + item.title;
+      const code=document.createElement('small');
+      code.textContent=item.id;
+      link.append(code,document.createTextNode(' '+item.title));
       link.setAttribute('aria-pressed', String(item.id === selected));
       link.addEventListener('click', () => {
         selected = item.id;
@@ -173,19 +194,30 @@ function startPmo() {
       const signal = row.insertCell();
       signal.className = 'signal';
       signal.dataset.tone = item.signal;
-      signal.textContent = signalLabels[item.signal];
+      const pill=document.createElement('span');
+      pill.textContent=signalLabels[item.signal];
+      signal.append(pill);
     }
+    byId('meeting').hidden=view==='meeting'||!current;
     byId('project-title').textContent = current?.title ?? '案件明細';
     byId('project-title').tabIndex = -1;
     byId('project-detail').textContent = current?.detail ?? '請調整搜尋條件。';
     signalForm.hidden = view !== 'meeting' || !current;
+    if(current && view==='management'){
+      byId('project-title').textContent=signalLabels[current.signal]+' · '+current.title;
+    }
     if (current) byId('signal').value = current.signal;
   }
 
+  byId('meeting').onclick=()=>{
+    byId('pmo-switch').querySelector('[data-view=meeting]').click();
+    byId('signal').focus();
+  };
   const buttons = byId('pmo-switch').querySelectorAll('button');
   for (const button of buttons) {
     button.addEventListener('click', () => {
       view = button.dataset.view;
+      if(view==='management')selected='';
       for (const other of buttons) other.setAttribute('aria-pressed', String(other === button));
       feedback.textContent = '';
       update();

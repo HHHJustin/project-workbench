@@ -6,15 +6,17 @@
   <title>LINE 分帳小幫手｜Justin Hsiao</title>
   <link rel="stylesheet" href="demo.css">
   <link rel="stylesheet" href="split.css">
-  <script src="split.js" defer></script>
+  <script src="split.js?v=2" defer></script>
+<link rel="stylesheet" href="field.css?v=1">
 </head>
-<body>
-<header><a href="../#projects">Justin Hsiao · 實作作品</a></header>
+<body data-demo="split">
+<header><a href="../#projects">返回作品庫</a></header>
 <main class="split-layout">
   <section class="split-context">
     <p class="eyebrow">LINE Bot · 群組聊天模擬</p>
     <h1>分帳小幫手</h1>
-    <p>三個朋友從 12 月第一筆晚餐開始記帳。跟著群組聊天走完一整個月，看看月末有人補記一筆時，Bot 怎麼確認結清金額。</p>
+    <p>三人合付一頓晚餐，兩人分攤一趟車資。到了月底，才發現還漏了一筆停車費。</p>
+    <div class="ledger"><div><small>12 月支出</small><b id="amount">NT$ 0</b></div><div><small>入帳筆數</small><b id="entries">0</b></div><span id="balance">尚未記帳</span></div>
     <ol id="month-steps" class="month-steps" aria-label="月份流程">
       <li aria-current="step"><span>12/01</span><strong>加入群組，記第一筆</strong></li>
       <li><span>12/12–22</span><strong>指定成員與全員分攤</strong></li>
@@ -22,7 +24,7 @@
       <li><span>12/31 · 補登</span><strong>補記後重新查帳</strong></li>
       <li><span>12/31 · 結清</span><strong>確認轉帳，留下紀錄</strong></li>
     </ol>
-    <p class="note">使用虛構資料，將多輪輸入濃縮成幾個操作。實際轉帳由群組成員自行完成。</p>
+    <p class="note">虛構帳目，只模擬對話，不會傳送訊息或轉帳。</p>
   </section>
   <section class="chat" aria-labelledby="chat-title">
     <header class="chat-header">
@@ -32,7 +34,7 @@
     </header>
     <div id="chat-log" class="chat-log" role="log" aria-label="群組聊天紀錄" tabindex="0"></div>
     <div class="chat-footer">
-      <p>選一個動作，繼續群組對話</p>
+      <p id="chapter">選一個動作，繼續群組對話</p>
       <div id="chat-actions" class="chat-actions"></div>
     </div>
   </section>

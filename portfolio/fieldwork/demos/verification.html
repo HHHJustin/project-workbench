@@ -40,41 +40,15 @@
     .workflow-notes{margin-top:24px}
     @media(max-width:700px){.verify-layout,.toolchain{grid-template-columns:1fr}.verify-nav{display:flex;gap:6px;overflow:auto}.verify-nav button{white-space:nowrap;width:auto}.verify-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.play-controls span{width:100%;margin:0}}
   </style>
-  <script src="verification-workbench.js" defer></script>
-</head>
-<body>
-<header><a href="../#projects">Justin Hsiao · 實作作品</a><a href="delivery-review.html" target="_blank" rel="noopener noreferrer">試用文件與程式碼審查 ↗</a></header>
+  <script src="verification-workbench.js?v=2" defer></script>
+<link rel="stylesheet" href="field.css?v=1"></head>
+<body data-demo="verify">
+<header><a href="../#projects">返回作品庫</a><a href="delivery-review.html" target="_blank" rel="noopener noreferrer">交付審查 ↗</a></header>
 <main>
-  <section class="verify-head">
-    <p class="eyebrow">公開互動版 · 虛構測試資料</p>
-    <h1>規格驅動的 AI 交付驗收</h1>
-    <p>把規格轉成可驗證的條文，讓每一項判定都有證據。工程修正後，用同一批條文再跑一次，確認差異真的消失。</p>
-    <a href="#sandbox">試玩一輪驗收</a>
-  </section>
-  <nav class="section-tabs" aria-label="頁內導覽">
-    <a href="#board">進度看板</a>
-    <a href="#sandbox">範例播放與操作</a>
-    <a href="#workflow">工具分工</a>
-  </nav>
-  <section id="board" class="panel verify-board" aria-labelledby="board-title">
-    <div class="dashboard-head">
-      <div><h2 id="board-title">規格進度看板</h2><p>以規格為單位看下一步、待釐清事項與最近一次驗收。</p></div>
-      <span class="eyebrow">會議室預約系統</span>
-    </div>
-    <div class="table-scroll">
-      <table>
-        <thead><tr><th scope="col">規格</th><th scope="col">交付階段</th><th scope="col">下一步</th><th scope="col">負責角色</th><th scope="col">待釐清</th><th scope="col">最新驗收</th></tr></thead>
-        <tbody>
-          <tr><td>SPEC-01 · 預約與時段</td><td><span class="board-state">測試版已交付</span></td><td><button type="button" id="board-open" class="board-action">開啟驗收場景</button></td><td>PM／工程</td><td>1</td><td id="board-result" aria-live="polite">待執行</td></tr>
-          <tr><td>SPEC-02 · 通知</td><td><span class="board-state">等待測試環境</span></td><td>準備測試收件人</td><td>工程</td><td>0</td><td>測不到</td></tr>
-          <tr><td>SPEC-03 · 據點規則</td><td><span class="board-state">需求釐清中</span></td><td>確認適用範圍</td><td>需求權責人</td><td>1</td><td>未定案</td></tr>
-        </tbody>
-      </table>
-    </div>
-  </section>
+  <div class="intro"><span>SPEC VERIFICATION　/　流程模擬</span><h1>規格驅動的 AI 驗收</h1><p>同一間會議室能被預約兩次嗎？從規格出發，重現問題，再用相同條件驗證修正。</p></div>
   <section id="sandbox" aria-labelledby="sandbox-title">
-    <h2 id="sandbox-title">用會議室預約走一遍</h2>
-    <p class="note">這個公開版用虛構規格與瀏覽器內的預約原型，重現驗收畫面和角色分工。可播放範例，也可以自己操作並檢查結果。</p>
+    <div class="splitline"><h2 id="sandbox-title">會議室預約測試</h2><a href="#board">規格進度看板 ↓</a></div>
+    <p class="note">可播放整段示範，也可按下方步驟自行驗收。資料與 AI 回饋均為模擬。</p>
     <div class="play-controls">
       <button type="button" id="verify-play" class="primary">播放範例</button>
       <button type="button" id="verify-prev">上一步</button>
@@ -102,6 +76,22 @@
         <noscript><p>請啟用 JavaScript 操作驗收 Demo。</p></noscript>
         </div>
       </div>
+    </div>
+  </section>
+  <section id="board" class="panel verify-board" aria-labelledby="board-title">
+    <div class="dashboard-head">
+      <div><h2 id="board-title">規格進度看板</h2><p>以規格為單位看下一步、待釐清事項與最近一次驗收。</p></div>
+      <span class="eyebrow">會議室預約系統</span>
+    </div>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th scope="col">規格</th><th scope="col">交付階段</th><th scope="col">下一步</th><th scope="col">負責角色</th><th scope="col">待釐清</th><th scope="col">最新驗收</th></tr></thead>
+        <tbody>
+          <tr><td>SPEC-01 · 預約與時段</td><td><span class="board-state">測試版已交付</span></td><td><button type="button" id="board-open" class="board-action">開啟驗收場景</button></td><td>PM／工程</td><td>1</td><td id="board-result" aria-live="polite">待執行</td></tr>
+          <tr><td>SPEC-02 · 通知</td><td><span class="board-state">等待測試環境</span></td><td>準備測試收件人</td><td>工程</td><td>0</td><td>測不到</td></tr>
+          <tr><td>SPEC-03 · 據點規則</td><td><span class="board-state">需求釐清中</span></td><td>確認適用範圍</td><td>需求權責人</td><td>1</td><td>未定案</td></tr>
+        </tbody>
+      </table>
     </div>
   </section>
   <section id="workflow" class="workflow-notes" aria-labelledby="workflow-title">

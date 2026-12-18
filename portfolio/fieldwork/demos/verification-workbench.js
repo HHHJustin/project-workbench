@@ -122,7 +122,13 @@ function table(items, columns) {
   const body = add(table,'tbody','');
   for (const item of items) {
     const row = add(body,'tr','');
-    for (const [,value] of columns) add(row,'td',value(item));
+    for (const [label,value] of columns) {
+      const cell=add(row,'td','');cell.dataset.label=label;
+      if(label==='判定'){
+        const tag=add(cell,'span',value(item));tag.className='verdict';
+        tag.dataset.tone=({'通過':'done','不符':'bad','無法判定':'late','未定案':'idle','測不到':'wait'})[item.state]||'idle';
+      } else cell.textContent=value(item);
+    }
   }
 }
 
@@ -163,18 +169,25 @@ function report() {
 function move(index, focus = true) {
   phase = index;
   render();
-  if (focus && timer === null) title.focus();
+  if(focus && timer===null){
+    title.focus({preventScroll:true});
+    document.getElementById('sandbox').scrollIntoView({block:'start'});
+  }
 }
 
 function render() {
   [title.textContent,intro.textContent] = phases[phase];
   nav.forEach((item,i) => item.setAttribute('aria-pressed',String(i === phase)));
+  nav.forEach((item,i)=>item.dataset.done=i<phase&&((i===0&&approved)||(i===1&&approved)||(i>=2&&i<5&&!!run)||(i===5&&reportApproved))?'yes':'no');
+  const strip=nav[phase].parentElement;
+  if(strip.scrollWidth>strip.clientWidth)strip.scrollLeft=nav[phase].offsetLeft-10;
   content.replaceChildren();
   actions.replaceChildren();
   status.textContent = '';
   const {passed,included} = acceptanceCounts();
   board.textContent = run ? (fixed ? '修正後重跑' : '首次驗收') + ' · 通過 ' + passed + '／' + included + ' 條' : '待執行';
   role.textContent = roleDescriptions[phase];
+  role.style.setProperty('--passed',(phase+1)/phases.length*100+'%');
   previous.disabled = phase === 0;
   next.disabled = phase === phases.length - 1;
   scenes.textContent = '第 ' + (phase + 1) + ' 步／共 ' + phases.length + ' 步';
@@ -269,6 +282,7 @@ play.addEventListener('click',() => {
     return;
   }
   if (fixed) resetRun();
+  document.getElementById('sandbox').scrollIntoView({block:'start'});
   play.textContent = '暫停播放';
   timer = setInterval(() => {
     actions.firstElementChild?.click();
@@ -279,7 +293,15 @@ play.addEventListener('click',() => {
   },4700);
 });
 previous.addEventListener('click',()=>manualMove(phase - 1));
-next.addEventListener('click',()=>manualMove(phase + 1));
+next.addEventListener('click',()=>{
+  pausePlayback();
+  if((phase===0&&!approved)||(phase>=1&&!approved)||(phase>=2&&!run)||(phase===5&&!reportApproved)){
+    status.textContent='請先完成本步驟下方的確認或操作。';
+    actions.firstElementChild?.focus();
+    return;
+  }
+  move(phase+1);
+});
 document.querySelector('#board-open').addEventListener('click',()=>manualMove(0));
 nav.forEach(item=>item.addEventListener('click',()=>manualMove(Number(item.dataset.checkStep))));
 render();

@@ -5,21 +5,22 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>PMO 專案儀表板｜Justin Hsiao</title>
   <link rel="stylesheet" href="demo.css">
-  <script src="demos.js" defer></script>
+  <script src="demos.js?v=2" defer></script>
+<link rel="stylesheet" href="field.css?v=1">
 </head>
 <body data-demo="pmo">
-<header><a href="../#projects">Justin Hsiao · 實作作品</a><a href="intake.html">開啟 Intake Demo</a></header>
+<header><a href="../#projects">返回作品庫</a><a href="intake.html">前往需求分流 →</a></header>
 <main>
-  <div class="intro"><span>互動 Demo · 虛構資料</span><h1>PMO 專案儀表板</h1><p>在同一批案件上切換追蹤、主管呈報與會議視角。先找出卡關事項，再決定下一次會議要談什麼。</p></div>
+  <div class="intro"><span>PORTFOLIO MANAGEMENT　/　虛構資料</span><h1>PMO 專案儀表板</h1><p>先找出需要介入的案件，切換到會議燈號，記下討論後的決定。</p></div>
 
 <section class="panel" aria-labelledby="pmo-view">
-  <div class="switch" id="pmo-switch" aria-label="切換儀表板視角">
+  <div class="pmoTop"><div class="switch" id="pmo-switch" aria-label="切換儀表板視角">
     <button type="button" data-view="tracking" aria-pressed="true">案件追蹤</button>
     <button type="button" data-view="management" aria-pressed="false">主管呈報</button>
     <button type="button" data-view="meeting" aria-pressed="false">會議燈號</button>
   </div>
   <h2 id="pmo-view">案件追蹤</h2>
-  <p id="pmo-hint"></p>
+  <p id="pmo-hint"></p></div>
   <dl class="metrics">
     <div><dt>符合篩選</dt><dd id="metric-all">0</dd></div>
     <div><dt>需要介入</dt><dd id="metric-risk">0</dd></div>
@@ -35,7 +36,7 @@
   <p id="project-empty" hidden>沒有符合條件的案件。</p>
 </section>
 <section class="panel project-detail" aria-labelledby="project-title">
-  <h2 id="project-title">案件明細</h2>
+  <div class="barline"><h2 id="project-title">案件明細</h2><button id="meeting" class="primary">調整燈號</button></div>
   <p id="project-detail"></p>
   <form id="signal-form" hidden>
     <label for="signal">會議燈號</label>
@@ -44,7 +45,7 @@
   </form>
   <p id="pmo-feedback" role="status"></p>
 </section>
-<p class="note">此頁使用虛構專案。你可以先在 Intake Demo 分流需求，再回到這裡查看承接結果。</p>
+<p class="note">此頁使用虛構專案。你可以先在需求工作台分流，再回到這裡查看承接結果。</p>
   <noscript><p>請啟用 JavaScript 操作這個 Demo。</p></noscript>
 </main>
 </body>
