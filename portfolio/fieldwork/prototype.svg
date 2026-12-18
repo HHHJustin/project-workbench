@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 475" fill="none">
+<defs>
+<pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#95abe0"/></pattern>
+<pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(32)"><path d="M1 0V6" stroke="#98b5ff" stroke-width="2"/></pattern>
+<radialGradient id="fade"><stop offset=".55" stop-color="white"/><stop offset="1"/></radialGradient>
+<mask id="mask"><ellipse cx="300" cy="233" rx="310" ry="235" fill="url(#fade)"/></mask>
+<linearGradient id="blue" x1="0" x2=".6" y1="0" y2="1"><stop stop-color="#537bff"/><stop offset="1" stop-color="#1746d5"/></linearGradient>
+<filter id="shadow" x="-30%" y="-30%" width="180%" height="180%"><feDropShadow dx="2" dy="14" stdDeviation="13" flood-color="#284585" flood-opacity=".16"/></filter>
+</defs>
+<rect width="600" height="475" fill="url(#dots)" mask="url(#mask)"/>
+<g stroke="#183fca" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<path stroke-dasharray="5 6" d="M39 202C10 141 105 109 112 148S55 155 120 90S312 9 417 46C546 91 589 141 560 251M137 376c80 86 263 82 333 30 33-25 7-53-14-20-22 34 75 27 92-35"/>
+<path d="m435 18 4 13 12 4-12 4-4 13-4-13-12-4 12-4Z" fill="#ffbd4e" stroke="#203668"/>
+<path d="M85 93l12 9m-16 1 13-2m1-17 5 12M541 111v15m-7-7h14M335 423v13m-7-7h14M42 272v12m-6-6h12" stroke-width="2"/>
+<circle cx="492" cy="53" r="4" fill="#2856ec"/><circle cx="539" cy="305" r="6" fill="#ffbe45" stroke="#182d50"/>
+</g>
+<g transform="translate(118 111) rotate(-7 170 121)" stroke="#182e54" stroke-width="2.2" stroke-linejoin="round">
+<rect x="14" y="32" width="345" height="244" rx="16" fill="#d9e5ff" filter="url(#shadow)"/>
+<rect x="14" y="32" width="345" height="244" rx="16" fill="url(#hatch)"/>
+<rect x="7" y="16" width="345" height="244" rx="16" fill="#244fe2"/>
+<rect width="345" height="244" rx="16" fill="#fff"/>
+<path d="M16 0H329Q345 0 345 16V38H0V16Q0 0 16 0Z" fill="url(#blue)"/>
+<g fill="white" stroke-width="1.6"><circle cx="22" cy="19" r="5"/><circle cx="40" cy="19" r="5"/><circle cx="58" cy="19" r="5"/></g>
+<path d="M75 39v204" stroke="#cfdaee" stroke-width="1.2"/>
+<g stroke="none"><rect x="15" y="59" width="46" height="27" rx="6" fill="#d9e6ff"/>
+<path stroke="#879cc4" stroke-width="5" stroke-linecap="round" d="M24 106h28m-28 20h20m-20 20h26m-26 20h19"/>
+<path d="M25 73h26" stroke="#1f4dec" stroke-width="5" stroke-linecap="round"/>
+<rect x="99" y="63" width="120" height="11" rx="4" fill="#192f52"/>
+<rect x="100" y="86" width="167" height="6" rx="3" fill="#bfcee8"/>
+<rect x="100" y="112" width="215" height="39" rx="6" fill="#edf3fe" stroke="#b5c8ec" stroke-width="1.5"/>
+<circle cx="121" cy="131" r="8" fill="#3868f7"/>
+<path d="M142 131h75M100 184h61m-61 17h42" stroke="#98aed7" stroke-width="6" stroke-linecap="round"/>
+<path d="m289 128 6 6 6-6" stroke="#2e4a80" stroke-width="2"/>
+<rect x="201" y="171" width="114" height="40" rx="8" fill="#204fe6"/>
+<path d="M224 191h38m18 0h14m-7-6 7 6-7 6" stroke="white" stroke-width="3" stroke-linecap="round"/>
+</g></g>
+<g stroke="#142f59" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+<g transform="translate(67 245) rotate(9 60 55)" filter="url(#shadow)">
+<path d="M6 7h121v94l-28 24H6Z" fill="#1d3763"/><path d="M0 0h121v94l-28 24H0Z" fill="#ffcf64"/><path d="M93 118V94h28Z" fill="#fff2cd"/>
+<path d="M31 4h53V-7H31Z" fill="#ffedb1" stroke="#e3ac40" stroke-width="1.1" opacity=".93" transform="rotate(-5 50 0)"/>
+<path d="m15 30 5 5 9-12M16 56l5 5 10-11M16 79h12v12H16Z"/>
+<path d="m42 30 57-1M42 56l51 1M42 85h29" stroke-width="4"/>
+</g>
+<g transform="translate(332 57) rotate(7 93 40)" filter="url(#shadow)">
+<path d="M6 22Q6 6 22 6H190Q206 6 206 22V65Q206 81 190 81H70L41 106V81H22Q6 81 6 65Z" fill="#234ad9"/>
+<path d="M0 16Q0 0 16 0H184Q200 0 200 16V59Q200 75 184 75H64L35 100V75H16Q0 75 0 59Z" fill="white"/>
+<text x="100" y="45" text-anchor="middle" stroke="none" fill="#142e57" style="font:700 18px 'PingFang TC','Microsoft JhengHei',sans-serif">送出後，誰會收到？</text>
+</g>
+<g transform="translate(394 282) rotate(-11)">
+<path d="M6 9l79 56-36 3 14 37-20 9-16-39L6 96Z" fill="#102d61"/>
+<path d="M0 0l79 56-36 3 14 37-20 9-16-39L0 87Z" fill="url(#blue)"/>
+<path d="M6 14v53m0-52 42 30" stroke="#b3d4ff" stroke-width="3"/>
+</g><path d="M384 262l-5-16m-8 27-14-7m48-7 7-13" stroke="#2350df" stroke-width="3"/>
+<path d="m249 407 4 12 12 4-12 4-4 12-4-12-12-4 12-4Z" fill="#3468fd"/>
+</g></svg>
