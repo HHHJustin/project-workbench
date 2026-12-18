@@ -1,10 +1,13 @@
 // 每個作品只需在 projects 加入一筆，id 保持唯一。分類、搜尋和頁數由頁面計算。
 // 新作品可省略 short、reading、related、keywords。要更換首頁故事，請另改 features。
+// cover 填入 covers/ 內的實際截圖路徑，caption 描述畫面。沒有截圖的作品會顯示預設插圖。
 // notes 的 project 是對應作品 id。網頁只展示已確認可以公開的內容。
 const portfolio = {
   "projects": [
     {
       "id": "review",
+      "cover": "covers/review.jpg",
+      "caption": "核對設備借用規格，發現取消後的驗收證據仍待補齊。",
       "name": "文件與程式碼交付審查",
       "short": "交付審查",
       "category": "交付工具",
@@ -27,6 +30,8 @@ const portfolio = {
     },
     {
       "id": "verify",
+      "cover": "covers/verify.jpg",
+      "caption": "對照預約條文、測試結果與證據，辨別重複預約的錯誤。",
       "name": "規格驅動的 AI 驗收",
       "short": "AI 驗收",
       "category": "AI 與規格",
@@ -48,6 +53,8 @@ const portfolio = {
     },
     {
       "id": "night",
+      "cover": "covers/night.jpg",
+      "caption": "雨夜裡的一把紅傘，揭開《晚班未讀》的序幕。",
       "name": "晚班未讀",
       "short": "晚班未讀",
       "category": "遊戲與學習",
@@ -56,7 +63,7 @@ const portfolio = {
       "cta": "進入聊天室",
       "description": "向不同角色問話，把對話存成證物，再拿去對質。",
       "decision": "我想知道，當聊天紀錄可以成為下一輪提問的證據，玩家會不會開始留意一句話裡的時間和人名？",
-      "tryIt": "先問一名角色當晚在哪裡，保存關鍵說法，再向另一位角色求證。",
+      "tryIt": "進入遊戲後，先問一名角色當晚在哪裡。記下對話裡的時間，再向另一位角色求證。",
       "scope": "可試玩的文字推理原型。角色與事件均為虛構。",
       "reading": null,
       "related": "quest",
@@ -68,6 +75,8 @@ const portfolio = {
     },
     {
       "id": "quest",
+      "cover": "covers/quest.jpg",
+      "caption": "從起始村出發，選擇藍圖城、設計工坊或其他學習地區。",
       "name": "交付者之路",
       "short": "交付者之路",
       "category": "遊戲與學習",
@@ -91,6 +100,8 @@ const portfolio = {
     },
     {
       "id": "intake",
+      "cover": "covers/intake.jpg",
+      "caption": "對照需求原文與 AI 初判，選擇承接小組或提出追問。",
       "name": "需求分流工作台",
       "short": "需求分流",
       "category": "交付工具",
@@ -99,7 +110,7 @@ const portfolio = {
       "cta": "試著分流一筆需求",
       "description": "還缺什麼資訊？該找誰接手？試著分流一筆需求。",
       "decision": "我把提出者的原話和系統初判放在一起，讓承接人能核對推論。資訊不足時，先指出還缺哪個答案。",
-      "tryIt": "挑一筆需求，補問關鍵資訊，完成分流後在相同瀏覽器開啟 PMO 儀表板。",
+      "tryIt": "挑一筆需求，帶入建議追問，確認分流後點連結，查看 PMO 儀表板裡的同一件案子。",
       "scope": "使用虛構的跨部門情境。分流結果只用於這個瀏覽器上的展示。",
       "reading": "prototype",
       "related": "pmo",
@@ -112,6 +123,8 @@ const portfolio = {
     },
     {
       "id": "pmo",
+      "cover": "covers/pmo.jpg",
+      "caption": "從會議燈號看出哪個案件需要主管介入。",
       "name": "PMO 專案儀表板",
       "short": "PMO 儀表板",
       "category": "交付工具",
@@ -132,15 +145,17 @@ const portfolio = {
     },
     {
       "id": "desk",
+      "cover": "covers/desk.jpg",
+      "caption": "同一個畫面呈現兩件示範專案的進度與待確認項目。",
       "name": "專案工作台",
       "short": "專案工作台",
       "category": "交付工具",
       "status": "個人工具",
-      "url": "https://hhhjustin.github.io/project-workbench/",
+      "url": "https://hhhjustin.github.io/project-workbench/work/index.html",
       "cta": "打開工作台",
       "description": "從今天要追的任務，回頭找到當初的決策。",
       "decision": "剛開始做工具時，我常想把資訊全部放上去。連續用了一週，反而更在意早上打開後，能不能馬上找到今天該追的那一件事。",
-      "tryIt": "先開一個專案找待確認事項，再回到會議紀錄，看能不能追到當初做決定的原因。",
+      "tryIt": "打開「專案現場」裡的任一示範專案。從待確認的項目往回找，看看哪個決定卡住了進度。",
       "scope": "個人工作流程原型。請使用示範資料體驗，無須連結個人資料夾。",
       "reading": "workbench",
       "related": "pmo",
@@ -153,14 +168,16 @@ const portfolio = {
     },
     {
       "id": "split",
+      "cover": "covers/split.jpg",
+      "caption": "三位成員在群組裡核對餐費、付款人和分攤金額。",
       "name": "LINE 分帳小幫手",
       "short": "LINE 分帳",
       "category": "生活應用",
       "status": "對話式原型",
       "url": "demos/split.html",
       "cta": "試玩整月分帳",
-      "description": "補記一筆晚餐費，看看月底誰該付給誰。",
-      "decision": "我把補記放進整個月的對話裡，讓人看見一筆忘記登記的晚餐，會怎麼影響月底每個人的餘額。",
+      "description": "補記一筆停車費，看看月底誰該付給誰。",
+      "decision": "我把補記放進整個月的對話裡，讓人看見一筆忘記登記的停車費，會怎麼影響月底每個人的餘額。",
       "tryIt": "跟著群組的時間走一遍，先查帳再補記，比較結清前後的差額。",
       "scope": "網頁模擬 LINE 群組，使用虛構帳目，不會傳送訊息或執行付款。",
       "reading": null,
@@ -173,6 +190,8 @@ const portfolio = {
     },
     {
       "id": "adventure",
+      "cover": "covers/adventure.jpg",
+      "caption": "在設計關卡檢查線框稿、UI 精稿和設計確認信。",
       "name": "專案冒險",
       "short": "專案冒險",
       "category": "遊戲與學習",
@@ -181,7 +200,7 @@ const portfolio = {
       "cta": "進入原型",
       "description": "如果專案是一張地圖，現在卡在哪一關？",
       "decision": "如果專案也有關卡，什麼才算過關？我把階段、工作項目和必要文件擺在一起，讓使用者可以探索下一步。",
-      "tryIt": "從一個階段出發，找出下一個關卡要準備的文件，再比較傳統工作台的呈現方式。",
+      "tryIt": "點選「設計」關卡，對照線框稿、UI 精稿和設計確認信，找出哪份文件還沒送到。",
       "scope": "概念原型，尚未驗證遊戲化能提升工作效率。",
       "reading": "workbench",
       "related": "quest",

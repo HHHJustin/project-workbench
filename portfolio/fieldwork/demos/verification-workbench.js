@@ -295,7 +295,9 @@ play.addEventListener('click',() => {
 previous.addEventListener('click',()=>manualMove(phase - 1));
 next.addEventListener('click',()=>{
   pausePlayback();
-  if((phase===0&&!approved)||(phase>=1&&!approved)||(phase>=2&&!run)||(phase===5&&!reportApproved)){
+  if(!approved||(phase>=2&&!run)||(phase>=5&&!reportApproved)){
+    if(!approved&&phase>0){move(0);return}
+    if(!run&&phase>2){move(2);return}
     status.textContent='請先完成本步驟下方的確認或操作。';
     actions.firstElementChild?.focus();
     return;

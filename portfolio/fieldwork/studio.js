@@ -1,15 +1,5 @@
 'use strict'
-const artwork={
- "review": "<svg viewBox=\"0 0 560 222\" aria-hidden=\"true\"><rect x=\"0\" y=\"0\" width=\"560\" height=\"222\" rx=\"0\" fill=\"#d4ece4\"/><g fill=\"none\" stroke=\"#116458\" stroke-opacity=\".18\"><circle cx=\"280\" cy=\"111\" r=\"159\"/><circle cx=\"280\" cy=\"111\" r=\"193\"/><path d=\"M40 111h480M280 0v222\" stroke-dasharray=\"3 6\"/></g><g transform=\"rotate(-8 280 110)\"><rect x=\"188\" y=\"35\" width=\"182\" height=\"165\" rx=\"12\" fill=\"#116458\"/><rect x=\"177\" y=\"25\" width=\"182\" height=\"165\" rx=\"12\" fill=\"white\"/><rect x=\"200\" y=\"46\" width=\"65\" height=\"9\" rx=\"8\" fill=\"#116458\"/><rect x=\"201\" y=\"76\" width=\"18\" height=\"18\" rx=\"4\" fill=\"#d4ece4\"/><rect x=\"232\" y=\"80\" width=\"92\" height=\"8\" rx=\"8\" fill=\"#116458\"/><path d=\"M204 84l5 5 8 -10\" stroke=\"#116458\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"201\" y=\"111\" width=\"18\" height=\"18\" rx=\"4\" fill=\"#f99b55\"/><rect x=\"232\" y=\"115\" width=\"84\" height=\"8\" rx=\"8\" fill=\"#116458\"/><path d=\"M204 119l5 5 8 -10\" stroke=\"white\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"201\" y=\"146\" width=\"18\" height=\"18\" rx=\"4\" fill=\"#d4ece4\"/><rect x=\"232\" y=\"150\" width=\"76\" height=\"8\" rx=\"8\" fill=\"#116458\"/><path d=\"M204 154l5 5 8 -10\" stroke=\"#116458\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g><circle cx=\"362\" cy=\"136\" r=\"39\" fill=\"#116458\"/><path d=\"M344 135l13 13 24 -26\" stroke=\"white\" stroke-width=\"7\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>",
- "verify": "<svg viewBox=\"0 0 560 222\" aria-hidden=\"true\"><rect x=\"0\" y=\"0\" width=\"560\" height=\"222\" rx=\"0\" fill=\"#dce5ff\"/><g fill=\"none\" stroke=\"#2e4aca\" stroke-opacity=\".18\"><circle cx=\"280\" cy=\"111\" r=\"159\"/><circle cx=\"280\" cy=\"111\" r=\"193\"/><path d=\"M40 111h480M280 0v222\" stroke-dasharray=\"3 6\"/></g><g transform=\"rotate(-4 280 110)\"><rect x=\"125\" y=\"40\" width=\"306\" height=\"150\" rx=\"13\" fill=\"#2e4aca\"/><circle cx=\"146\" cy=\"59\" r=\"4\" fill=\"#dce5ff\"/><circle cx=\"160\" cy=\"59\" r=\"4\" fill=\"#b4ed77\"/><circle cx=\"174\" cy=\"59\" r=\"4\" fill=\"#dce5ff\"/><text x=\"148\" y=\"104\" font-family=\"monospace\" font-size=\"20\" font-weight=\"bold\" fill=\"white\">> run test_02</text><text x=\"148\" y=\"143\" font-family=\"monospace\" font-size=\"23\" font-weight=\"bold\" fill=\"#b4ed77\">✓ PASS</text><rect x=\"250\" y=\"126\" width=\"10\" height=\"21\" rx=\"0\" fill=\"#b4ed77\"/></g><rect x=\"357\" y=\"118\" width=\"89\" height=\"45\" rx=\"10\" fill=\"white\"/><text x=\"375\" y=\"148\" font-family=\"monospace\" font-size=\"17\" font-weight=\"bold\" fill=\"#2e4aca\">3 / 3</text></svg>",
- "night": "<svg viewBox=\"0 0 560 222\" aria-hidden=\"true\"><rect x=\"0\" y=\"0\" width=\"560\" height=\"222\" rx=\"0\" fill=\"#1e2946\"/><g fill=\"none\" stroke=\"#7167d9\" stroke-opacity=\".18\"><circle cx=\"280\" cy=\"111\" r=\"159\"/><circle cx=\"280\" cy=\"111\" r=\"193\"/><path d=\"M40 111h480M280 0v222\" stroke-dasharray=\"3 6\"/></g><circle cx=\"385\" cy=\"61\" r=\"35\" fill=\"#ffba79\"/><circle cx=\"373\" cy=\"50\" r=\"31\" fill=\"#1e2946\"/><g transform=\"rotate(-5 280 110)\"><rect x=\"138\" y=\"50\" width=\"195\" height=\"58\" rx=\"18\" fill=\"white\"/><circle cx=\"163\" cy=\"78\" r=\"10\" fill=\"#7167d9\"/><rect x=\"185\" y=\"68\" width=\"120\" height=\"7\" rx=\"8\" fill=\"#7167d9\"/><rect x=\"185\" y=\"84\" width=\"70\" height=\"6\" rx=\"8\" fill=\"#1e2946\"/><rect x=\"241\" y=\"119\" width=\"177\" height=\"57\" rx=\"18\" fill=\"#7167d9\"/><text x=\"262\" y=\"155\" font-family=\"monospace\" font-size=\"21\" font-weight=\"bold\" fill=\"white\">23:47  ...</text><circle cx=\"420\" cy=\"119\" r=\"14\" fill=\"#fa796b\"/><text x=\"415\" y=\"125\" font-family=\"monospace\" font-size=\"18\" font-weight=\"bold\" fill=\"white\">!</text></g></svg>",
- "quest": "<svg viewBox=\"0 0 560 222\" aria-hidden=\"true\"><rect x=\"0\" y=\"0\" width=\"560\" height=\"222\" rx=\"0\" fill=\"#ffedc1\"/><g fill=\"none\" stroke=\"#ad5620\" stroke-opacity=\".18\"><circle cx=\"280\" cy=\"111\" r=\"159\"/><circle cx=\"280\" cy=\"111\" r=\"193\"/><path d=\"M40 111h480M280 0v222\" stroke-dasharray=\"3 6\"/></g><path d=\"M112 157H199V115H287V72H413\" stroke=\"#ad5620\" stroke-width=\"4\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"112\" cy=\"157\" r=\"17\" fill=\"#ad5620\"/><circle cx=\"112\" cy=\"157\" r=\"10\" fill=\"white\"/><circle cx=\"199\" cy=\"115\" r=\"17\" fill=\"#ad5620\"/><circle cx=\"199\" cy=\"115\" r=\"10\" fill=\"white\"/><circle cx=\"287\" cy=\"72\" r=\"17\" fill=\"#ad5620\"/><circle cx=\"287\" cy=\"72\" r=\"10\" fill=\"white\"/><circle cx=\"413\" cy=\"72\" r=\"17\" fill=\"#ad5620\"/><circle cx=\"413\" cy=\"72\" r=\"10\" fill=\"#6fbda0\"/><path d=\"M413 53V16\" stroke=\"#ad5620\" stroke-width=\"5\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path fill=\"#ad5620\" d=\"M413 14l44 12 -44 13Z\"/><text x=\"244\" y=\"155\" font-family=\"monospace\" font-size=\"18\" font-weight=\"bold\" fill=\"#ad5620\">LEVEL 05</text></svg>",
- "intake": "<svg viewBox=\"0 0 560 222\" aria-hidden=\"true\"><rect x=\"0\" y=\"0\" width=\"560\" height=\"222\" rx=\"0\" fill=\"#f6ddd8\"/><g fill=\"none\" stroke=\"#a43c36\" stroke-opacity=\".18\"><circle cx=\"280\" cy=\"111\" r=\"159\"/><circle cx=\"280\" cy=\"111\" r=\"193\"/><path d=\"M40 111h480M280 0v222\" stroke-dasharray=\"3 6\"/></g><g transform=\"rotate(-6 280 110)\"><rect x=\"114\" y=\"73\" width=\"140\" height=\"84\" rx=\"8\" fill=\"white\"/><path d=\"M120 82l64 46 64 -46\" stroke=\"#a43c36\" stroke-width=\"5\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M253 114H320l-11 -11M320 114l-11 11\" stroke=\"#a43c36\" stroke-width=\"5\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"339\" y=\"29\" width=\"91\" height=\"46\" rx=\"8\" fill=\"#f5b547\"/><rect x=\"339\" y=\"91\" width=\"91\" height=\"46\" rx=\"8\" fill=\"#a43c36\"/><rect x=\"339\" y=\"153\" width=\"91\" height=\"46\" rx=\"8\" fill=\"white\"/><path d=\"M361 113l11 11 29 -24\" stroke=\"white\" stroke-width=\"5\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g></svg>",
- "pmo": "<svg viewBox=\"0 0 560 222\" aria-hidden=\"true\"><rect x=\"0\" y=\"0\" width=\"560\" height=\"222\" rx=\"0\" fill=\"#d3e8f4\"/><g fill=\"none\" stroke=\"#1f558a\" stroke-opacity=\".18\"><circle cx=\"280\" cy=\"111\" r=\"159\"/><circle cx=\"280\" cy=\"111\" r=\"193\"/><path d=\"M40 111h480M280 0v222\" stroke-dasharray=\"3 6\"/></g><rect x=\"132\" y=\"30\" width=\"296\" height=\"162\" rx=\"14\" fill=\"white\"/><rect x=\"150\" y=\"52\" width=\"74\" height=\"9\" rx=\"8\" fill=\"#1f558a\"/><rect x=\"160\" y=\"128\" width=\"21\" height=\"42\" rx=\"5\" fill=\"#1f558a\"/><rect x=\"196\" y=\"93\" width=\"21\" height=\"77\" rx=\"5\" fill=\"#1f558a\"/><rect x=\"232\" y=\"112\" width=\"21\" height=\"58\" rx=\"5\" fill=\"#1f558a\"/><rect x=\"268\" y=\"76\" width=\"21\" height=\"94\" rx=\"5\" fill=\"#1f558a\"/><rect x=\"304\" y=\"105\" width=\"21\" height=\"65\" rx=\"5\" fill=\"#1f558a\"/><rect x=\"340\" y=\"60\" width=\"21\" height=\"110\" rx=\"5\" fill=\"#58af94\"/><rect x=\"376\" y=\"83\" width=\"21\" height=\"87\" rx=\"5\" fill=\"#1f558a\"/></svg>",
- "desk": "<svg viewBox=\"0 0 560 222\" aria-hidden=\"true\"><rect x=\"0\" y=\"0\" width=\"560\" height=\"222\" rx=\"0\" fill=\"#e2dff6\"/><g fill=\"none\" stroke=\"#614da3\" stroke-opacity=\".18\"><circle cx=\"280\" cy=\"111\" r=\"159\"/><circle cx=\"280\" cy=\"111\" r=\"193\"/><path d=\"M40 111h480M280 0v222\" stroke-dasharray=\"3 6\"/></g><g transform=\"rotate(3 280 110)\"><rect x=\"125\" y=\"38\" width=\"304\" height=\"151\" rx=\"14\" fill=\"#614da3\"/><rect x=\"143\" y=\"62\" width=\"74\" height=\"9\" rx=\"8\" fill=\"#e2dff6\"/><rect x=\"143\" y=\"86\" width=\"74\" height=\"28\" rx=\"8\" fill=\"white\"/><rect x=\"143\" y=\"124\" width=\"74\" height=\"44\" rx=\"8\" fill=\"white\"/><rect x=\"237\" y=\"62\" width=\"74\" height=\"9\" rx=\"8\" fill=\"#e2dff6\"/><rect x=\"237\" y=\"86\" width=\"74\" height=\"28\" rx=\"8\" fill=\"#f2b77b\"/><rect x=\"237\" y=\"124\" width=\"74\" height=\"23\" rx=\"8\" fill=\"white\"/><rect x=\"331\" y=\"62\" width=\"74\" height=\"9\" rx=\"8\" fill=\"#e2dff6\"/><rect x=\"331\" y=\"86\" width=\"74\" height=\"28\" rx=\"8\" fill=\"white\"/><rect x=\"331\" y=\"124\" width=\"74\" height=\"44\" rx=\"8\" fill=\"#f2b77b\"/></g></svg>",
- "split": "<svg viewBox=\"0 0 560 222\" aria-hidden=\"true\"><rect x=\"0\" y=\"0\" width=\"560\" height=\"222\" rx=\"0\" fill=\"#d7efdd\"/><g fill=\"none\" stroke=\"#127551\" stroke-opacity=\".18\"><circle cx=\"280\" cy=\"111\" r=\"159\"/><circle cx=\"280\" cy=\"111\" r=\"193\"/><path d=\"M40 111h480M280 0v222\" stroke-dasharray=\"3 6\"/></g><g transform=\"rotate(-6 280 110)\"><rect x=\"161\" y=\"31\" width=\"212\" height=\"157\" rx=\"12\" fill=\"white\"/><text x=\"182\" y=\"79\" font-family=\"monospace\" font-size=\"34\" font-weight=\"bold\" fill=\"#127551\">$ 1,200</text><path d=\"M184 99H350\" stroke=\"#d7efdd\" stroke-width=\"4\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"204\" cy=\"137\" r=\"23\" fill=\"#d7efdd\"/><text x=\"190\" y=\"143\" font-family=\"monospace\" font-size=\"15\" font-weight=\"bold\" fill=\"#127551\">400</text><circle cx=\"261\" cy=\"137\" r=\"23\" fill=\"#ffd478\"/><text x=\"247\" y=\"143\" font-family=\"monospace\" font-size=\"15\" font-weight=\"bold\" fill=\"#127551\">400</text><circle cx=\"318\" cy=\"137\" r=\"23\" fill=\"#d7efdd\"/><text x=\"304\" y=\"143\" font-family=\"monospace\" font-size=\"15\" font-weight=\"bold\" fill=\"#127551\">400</text></g><circle cx=\"383\" cy=\"91\" r=\"37\" fill=\"#127551\"/><text x=\"363\" y=\"102\" font-family=\"monospace\" font-size=\"54\" font-weight=\"bold\" fill=\"white\">÷</text></svg>",
- "adventure": "<svg viewBox=\"0 0 560 222\" aria-hidden=\"true\"><rect width=\"560\" height=\"222\" fill=\"#dcedf8\"/><circle cx=\"332\" cy=\"90\" r=\"64\" fill=\"#ffbc50\"/><path d=\"M0 216L182 51L342 222H0ZM170 222L332 96L470 222ZM278 222L442 66L560 197V222\" fill=\"#408883\"/><path d=\"M0 188L90 102L223 222L345 163L470 222L560 148V222H0Z\" fill=\"#244069\"/><path d=\"M181 51V8l44 12-44 14\" fill=\"#2553dc\" stroke=\"#18335b\" stroke-width=\"3\"/><path d=\"M137 92L182 51L221 92L193 82L179 96L166 84Z\" fill=\"white\"/></svg>"
-}
+const fallbackArt="<svg viewBox=\"0 0 560 222\" aria-hidden=\"true\"><rect x=\"0\" y=\"0\" width=\"560\" height=\"222\" rx=\"0\" fill=\"#e2dff6\"/><g fill=\"none\" stroke=\"#614da3\" stroke-opacity=\".18\"><circle cx=\"280\" cy=\"111\" r=\"159\"/><circle cx=\"280\" cy=\"111\" r=\"193\"/><path d=\"M40 111h480M280 0v222\" stroke-dasharray=\"3 6\"/></g><g transform=\"rotate(3 280 110)\"><rect x=\"125\" y=\"38\" width=\"304\" height=\"151\" rx=\"14\" fill=\"#614da3\"/><rect x=\"143\" y=\"62\" width=\"74\" height=\"9\" rx=\"8\" fill=\"#e2dff6\"/><rect x=\"143\" y=\"86\" width=\"74\" height=\"28\" rx=\"8\" fill=\"white\"/><rect x=\"143\" y=\"124\" width=\"74\" height=\"44\" rx=\"8\" fill=\"white\"/><rect x=\"237\" y=\"62\" width=\"74\" height=\"9\" rx=\"8\" fill=\"#e2dff6\"/><rect x=\"237\" y=\"86\" width=\"74\" height=\"28\" rx=\"8\" fill=\"#f2b77b\"/><rect x=\"237\" y=\"124\" width=\"74\" height=\"23\" rx=\"8\" fill=\"white\"/><rect x=\"331\" y=\"62\" width=\"74\" height=\"9\" rx=\"8\" fill=\"#e2dff6\"/><rect x=\"331\" y=\"86\" width=\"74\" height=\"28\" rx=\"8\" fill=\"white\"/><rect x=\"331\" y=\"124\" width=\"74\" height=\"44\" rx=\"8\" fill=\"#f2b77b\"/></g></svg>"
 
 const $=id=>document.getElementById(id)
 const {projects,notes,features}=portfolio
@@ -79,12 +69,21 @@ const groups=['全部',...new Set(projects.map(x=>x.category))]
 const pageSize=6
 let group=0,limit=pageSize
 $('total').textContent=projects.length
+let gallery=[],viewing=null
+const hasCover=p=>/^covers\/[a-z0-9_-]+\.(jpg|webp|png)$/i.test(p.cover||'')
+function thumbnail(p){
+ if(!hasCover(p))return `<button class="art" data-info="${esc(p.id)}" aria-label="查看${esc(p.name)}的設計筆記">${fallbackArt}</button>`
+ return `<button class="art shot" data-preview="${esc(p.id)}" aria-label="放大${esc(p.name)}的實際畫面">
+  <img src="${esc(p.cover)}" width="800" height="450" alt="${esc(p.caption||p.name)}" loading="lazy" decoding="async">
+  <svg class="zoom" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10V4h6m4 0h6v6M4 14v6h6m4 0h6v-6"/></svg></button>`
+}
 function library(reset=true){
  if(reset)limit=pageSize
  const terms=$('query').value.trim().toLowerCase().split(/\s+/)
  const list=projects.filter(p=>(!group||p.category===groups[group])&&terms.every(t=>[p.name,p.category,p.status,p.description,p.short,...(p.keywords||[])].join(' ').toLowerCase().includes(t)))
+ gallery=list.filter(hasCover)
  $('matches').textContent=list.length+' 件作品'
- $('grid').innerHTML=list.slice(0,limit).map(p=>`<article class="card"><button class="art" data-info="${esc(p.id)}" aria-label="查看${esc(p.name)}的設計筆記" tabindex="-1">${Object.hasOwn(artwork,p.id)?artwork[p.id]:artwork.desk}</button><div class="copy"><small>${esc(p.status)}</small><h3>${esc(p.name)}</h3><p>${esc(p.description)}</p><div class="row"><button data-info="${esc(p.id)}" aria-label="查看${esc(p.name)}的設計筆記">設計筆記 ＋</button>${link(p.url,'開啟作品')}</div></div></article>`).join('')||'<div class="empty">找不到符合的作品。<button class="textlink" id="reset">清除篩選</button></div>'
+ $('grid').innerHTML=list.slice(0,limit).map(p=>`<article class="card">${thumbnail(p)}<div class="copy"><small>${esc(p.status)}</small><h3>${esc(p.name)}</h3><p>${esc(p.description)}</p><div class="row"><button data-info="${esc(p.id)}" aria-label="查看${esc(p.name)}的設計筆記">設計筆記 ＋</button>${link(p.url,'開啟作品')}</div></div></article>`).join('')||'<div class="empty">找不到符合的作品。<button class="textlink" id="reset">清除篩選</button></div>'
  if($('reset'))$('reset').onclick=()=>{$('query').value='';setGroup(0);$('query').focus()}
  $('more').hidden=limit>=list.length
  $('more').textContent='再看 '+Math.min(pageSize,Math.max(0,list.length-limit))+' 件作品　↓'
@@ -105,10 +104,48 @@ writing()
 $('moreNotes').onclick=()=>{noteLimit+=4;writing()}
 const dialog=$('detail')
 let origin
+function preview(p){
+ if(!p||!hasCover(p))return
+ if(location.hash.startsWith('#case/'))history.replaceState(null,'','#case/'+p.id)
+ const index=gallery.findIndex(x=>p.id===x.id)
+ const browse=index>=0&&gallery.length>1
+ if(!dialog.open){origin=document.activeElement;dialog.showModal()}
+ document.body.classList.add('lock')
+ dialog.classList.add('wide')
+ viewing=p
+ $('dialogMode').textContent='作品畫面'+(browse?'　'+(index+1)+' / '+gallery.length:'')
+ $('detailBody').innerHTML=`<div class="photo"><img src="${esc(p.cover)}" alt="${esc(p.caption||p.name)}" width="960" height="540"></div>
+ <div class="row shotTitle"><h2 id="detailTitle">${esc(p.name)}</h2>${browse?'<div class="pager"><button id="before" aria-label="上一張作品畫面">←</button><button id="after" aria-label="下一張作品畫面">→</button></div>':''}</div>
+ <p>${esc(p.caption)}</p><div class="cta">${link(p.url,p.cta||'開啟作品','primary')}<button class="secondary" data-info="${esc(p.id)}">設計筆記 ＋</button></div>`
+ dialog.scrollTop=0
+ $('close').focus({preventScroll:true})
+ if(browse){
+  $('before').onclick=()=>shift(-1)
+  $('after').onclick=()=>shift(1)
+ }
+}
+function shift(step){
+ const i=gallery.indexOf(viewing)
+ if(i<0||gallery.length<2)return
+ preview(gallery[(i+step+gallery.length)%gallery.length])
+ $(step>0?'after':'before').focus({preventScroll:true})
+}
+dialog.onkeydown=e=>{
+ if(!viewing||!['ArrowLeft','ArrowRight'].includes(e.key)||e.metaKey||e.altKey)return
+ e.preventDefault();shift(e.key==='ArrowLeft'?-1:1)
+}
+document.addEventListener('click',e=>{
+ const btn=e.target.closest('button[data-preview]')
+ if(btn)preview(project(btn.dataset.preview))
+})
 function details(p){
+ viewing=null
+ dialog.classList.remove('wide')
+ $('dialogMode').textContent='設計筆記'
  const n=note(p.reading),other=project(p.related)
  const row=(head,txt)=>txt?`<h3>${head}</h3><p>${esc(txt)}</p>`:''
  $('detailBody').innerHTML=`<small>${esc(p.category)} / ${esc(p.status)}</small><h2 id="detailTitle">${esc(p.name)}</h2>
+ ${hasCover(p)?thumbnail(p):''}
  ${row('想解決的問題',p.description)}${row('我的取捨',p.decision)}${row('可以這樣試',p.tryIt)}${row('展示範圍',p.scope)}
  ${p.id==='quest'?'<details><summary>藍圖城的五堂練習</summary><ol><li>把需求拆成分析、規格與設計</li><li>從訪談原話整理出需求</li><li>畫出系統和角色的邊界</li><li>處理請假流程裡的例外</li><li>把主管審核寫成可驗收的規格</li></ol></details>':''}
  <div class="cta">${link(p.url,p.cta||'開啟作品','primary')}<button id="share" class="secondary">複製案例連結</button></div><div id="feedback" role="status"></div>
@@ -126,6 +163,7 @@ function dismiss(){if(dialog.open)dialog.close()}
 $('close').onclick=dismiss
 dialog.onclick=e=>{if(e.target===dialog){const b=dialog.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)dismiss()}}
 dialog.onclose=()=>{
+ viewing=null;dialog.classList.remove('wide')
  document.body.classList.remove('lock')
  if(location.hash.startsWith('#case/'))history.replaceState(null,'',location.pathname+location.search+'#projects')
  if(origin&&origin!==document.body)origin.focus({preventScroll:true})
