@@ -3,7 +3,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Justin Hsiao ｜ Forward Deployed Engineer・作品與實作筆記</title>
 <meta name="description" content="Justin Hsiao 現任前線部署工程師（FDE），具備前後端開發與專案管理經驗。從需求對焦、系統開發到交付驗收，動手試玩原型，閱讀每一次設計取捨背後的故事。"><meta name="referrer" content="no-referrer">
-<link rel="stylesheet" href="studio.css?v=gallery2"><script defer src="collection.js?v=gallery2"></script><script defer src="studio.js?v=gallery2"></script></head>
+<link rel="stylesheet" href="studio.css?v=gallery2"><script defer src="collection.js?v=case-flow1"></script><script defer src="studio.js?v=case-flow1"></script></head>
 <body id="top"><a class="skip" href="#projects">跳至作品庫</a>
 <header><div class="wrap bar"><a class="brand" href="#top"><b>J.</b>Justin Hsiao</a>
 <nav id="nav" aria-label="主要導覽"><a href="#work">精選案例</a><a href="#projects">作品庫</a><a href="#writing">實作筆記</a><a href="#about">關於我</a></nav><a class="pill" href="#contact">聯絡我 ↗</a><button id="menu" aria-label="導覽選單" aria-controls="nav" aria-expanded="false">☰</button></div></header>
@@ -21,11 +21,11 @@
   </div>
 </div>
 <h1>我用原型，<br>把需求<em>問清楚。<svg viewBox="0 0 242 18" aria-hidden="true"><path d="M4 13 Q92 -1 237 8 Q143 5 102 15" fill="none" stroke="#ffbd42" stroke-width="5" stroke-linecap="round"/></svg></em></h1><p class="lead">我做過前後端開發，也帶過軟體專案。現在我用 AI 快速做出原型，和使用者確認流程，再把功能接進既有系統，一路做到驗收。</p>
-<div class="cta"><a class="primary" href="#work">看我怎麼做 ↓</a><a class="secondary" href="#projects">瀏覽作品庫 <span id="total"></span></a></div></div>
+<div class="cta"><a class="primary" href="demos/delivery-review.html" target="_blank" rel="noopener noreferrer">試玩交付審查看板 ↗</a><a class="secondary" href="#about">看我的經歷 ↓</a></div><p class="lead"><small>找出少了哪條驗收條件。使用虛構資料，另開分頁。</small></p></div>
 <img class="heroArt" src="prototype.svg" width="600" height="475" alt="原型畫面旁的提問「送出後，誰會收到？」"></section>
 <section id="work"><div class="row sectionhead"><div><div class="mono">01 / SELECTED CASES</div><h2>精選案例</h2></div><div class="filters" id="tabs" role="group" aria-label="選擇精選案例"></div></div>
 <div class="feature"><div id="story"></div><div id="lab"></div></div></section>
-<section id="projects"><div class="row sectionhead"><div><div class="mono">02 / PROJECT INDEX</div><h2>作品庫</h2><p class="galleryHint">點選封面放大實際畫面，或直接開啟作品試用。</p></div><label class="search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input id="query" type="search" aria-label="搜尋作品、主題或技術" placeholder="搜尋作品、主題或技術"></label></div>
+<section id="projects"><div class="row sectionhead"><div><div class="mono">02 / PROJECT INDEX</div><h2>作品庫</h2><p class="galleryHint">共 <span id="total"></span> 件作品。點選封面放大實際畫面，或直接開啟作品試用。</p></div><label class="search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input id="query" type="search" aria-label="搜尋作品、主題或技術" placeholder="搜尋作品、主題或技術"></label></div>
 <div class="row options"><div class="filters" id="filters" role="group" aria-label="作品分類"></div><small id="matches" role="status"></small></div>
 <div class="grid" id="grid"></div><div class="load"><button class="secondary" id="more" hidden>看更多作品</button></div></section>
 <section id="writing"><div class="row sectionhead"><div><div class="mono">03 / FIELD NOTES</div><h2>實作筆記</h2></div><a class="textlink" href="https://vocus.cc/salon/yeahbook/room/yeahskill" target="_blank" rel="noopener">前往方格子 ↗</a></div><div id="notes"></div><div class="load"><button id="moreNotes" class="secondary" hidden>更多文章</button></div></section>
