@@ -61,7 +61,7 @@ function exercise(id){
 function feature(i){
  const f=features[i],p=project(f.project),a=note(f.reading)
  pressed('tabs',i)
- $('story').innerHTML=`<div class="label">${esc(p.name)}</div><h3>${esc(f.title)}</h3><p>${esc(f.before)}</p><p>${esc(f.after)}</p><div class="cta">${link(p.url,p.cta||'開啟作品','primary')}${a?link(a.url,'讀原文'):''}</div><small>${esc(f.tip)}</small>`
+ $('story').innerHTML=`<div class="label">${esc(p.name)}</div><h3>${esc(f.title)}</h3><p><strong>卡在哪：</strong>${esc(f.before)}</p><p><strong>我的取捨：</strong>${esc(f.after)}</p><p><strong>怎麼驗證：</strong>${esc(f.proof||p.tryIt||p.description)}</p><div class="cta">${link(p.url,p.cta||'開啟作品','primary')}${a?link(a.url,'讀原文'):''}</div><small>${esc(f.tip)}</small>`
  exercise(p.id)
 }
 buttons('tabs',features.map(f=>f.tab),feature);feature(0)
